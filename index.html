@@ -113,13 +113,13 @@ function loadPoster(title,box,placeholder){
  if(customPosters[title]){
   const custom=document.createElement("img");custom.alt=title+" poster";custom.loading="lazy";custom.decoding="async";
   custom.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(custom);};
-  custom.onerror=()=>{custom.remove();posterQueue.push({title,placeholder});runPosterQueue();};
+  custom.onerror=()=>{custom.remove();if(posterCache.has(title)){const cached=posterCache.get(title);if(cached)showPoster(cached,title,placeholder);return;}posterQueue.push({title,placeholder});runPosterQueue();};
   custom.src=customPosters[title];return;
  }
  const localUrl="./images/"+posterSlug(title)+".jpg";
  const local=document.createElement("img");local.alt=title+" poster";local.loading="lazy";local.decoding="async";
  local.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(local);};
- local.onerror=()=>{local.remove();posterQueue.push({title,placeholder});runPosterQueue();};
+ local.onerror=()=>{local.remove();if(posterCache.has(title)){const cached=posterCache.get(title);if(cached)showPoster(cached,title,placeholder);return;}posterQueue.push({title,placeholder});runPosterQueue();};
  local.src=localUrl;
 }
 const ANILIST_POSTER_QUERY=`query ($search: String) {
