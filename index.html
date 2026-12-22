@@ -38,6 +38,23 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.toolbar{gap:9px}.search{min-width:100%}.tabs{width:100%}.tab{flex:1 1 auto;padding:9px 10px;font-size:12px}.stat{flex:1;min-width:0}.poster{aspect-ratio:2/3}}
 @media(min-width:1200px){.grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* RBX AI chat */
+#rbxChatOpen{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;padding:14px 19px;background:linear-gradient(135deg,#a78bfa,#67e8f9);color:#10121b;font-weight:850;box-shadow:0 8px 30px #0005;cursor:pointer}
+#rbxChatPanel{position:fixed;right:22px;bottom:84px;z-index:21;width:min(420px,calc(100vw - 28px));height:min(620px,calc(100vh - 115px));display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0008;overflow:hidden}
+#rbxChatPanel.open{display:flex}
+.rbx-chat-head{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.rbx-chat-head strong{font-size:15px}.rbx-chat-head small{display:block;color:var(--muted);font-size:11px}
+#rbxChatClose{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer}
+#rbxChatMessages{padding:15px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:11px}
+.rbx-msg{max-width:88%;padding:10px 12px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+.rbx-msg.user{align-self:flex-end;background:#57438d;color:#fff}.rbx-msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.rbx-chat-compose{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+#rbxChatInput{flex:1;min-width:0;resize:none;max-height:110px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);padding:11px;outline:none;font:inherit;font-size:13px}
+#rbxChatSend{border:0;border-radius:10px;padding:0 15px;background:var(--accent);color:#111;font-weight:800;cursor:pointer}
+#rbxChatSend:disabled{opacity:.5;cursor:wait}.rbx-chat-note{padding:0 13px 10px;color:var(--muted);font-size:10px}
+@media(max-width:480px){#rbxChatOpen{right:14px;bottom:14px}#rbxChatPanel{right:7px;bottom:72px;width:calc(100vw - 14px);height:calc(100vh - 90px)}}
+
 </style></head>
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">MY COLLECTION · 2026</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
@@ -48,7 +65,15 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 <button class="tab active" data-filter="all">All</button><button class="tab" data-filter="anime">Anime</button><button class="tab" data-filter="animeMovies">Anime Movies</button><button class="tab" data-filter="animation">Animation</button><button class="tab" data-filter="live">Live Action</button><button class="tab" data-filter="watch">To Watch</button><button class="tab" data-filter="discussed">Discussed</button>
 </div></div>
 <div id="content"></div>
-</main><footer>RBX ANIME · Built for your collection · Poster artwork sourced from AniList / MyAnimeList data</footer>
+</main>
+<button id="rbxChatOpen" type="button">✦ Chat with RBX AI</button>
+<aside id="rbxChatPanel" aria-label="RBX AI chat">
+ <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Anime assistant · Powered by OpenAI</small></div><button id="rbxChatClose" type="button">Close</button></div>
+ <div id="rbxChatMessages" aria-live="polite"><div class="rbx-msg ai">Hello! I'm RBX AI. Ask me about your anime collection or anything else.</div></div>
+ <div class="rbx-chat-compose"><textarea id="rbxChatInput" rows="1" placeholder="Write a message..." aria-label="Message"></textarea><button id="rbxChatSend" type="button">Send</button></div>
+ <div class="rbx-chat-note">Chats are saved in this browser. API usage may incur charges.</div>
+</aside>
+<footer>RBX ANIME · Built for your collection · Poster artwork sourced from AniList / MyAnimeList data</footer>
 <script>
 const groups = [
  {key:"watchedAnime",label:"Watched Anime",type:"anime",status:"Watched"},
@@ -190,4 +215,37 @@ async function init(){
 }
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();});
 search.addEventListener("input",render);init();
+
+/* RBX AI */
+(()=>{
+ const panel=document.getElementById("rbxChatPanel"),open=document.getElementById("rbxChatOpen");
+ const close=document.getElementById("rbxChatClose"),messagesEl=document.getElementById("rbxChatMessages");
+ const input=document.getElementById("rbxChatInput"),send=document.getElementById("rbxChatSend");
+ if(!panel||!open)return;
+ let history=[];try{history=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");if(!Array.isArray(history))history=[];}catch(e){history=[];}
+ function addMessage(role,text,save=true){const node=document.createElement("div");node.className="rbx-msg "+(role==="user"?"user":"ai");node.textContent=text;messagesEl.appendChild(node);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role,content:text});history=history.slice(-24);try{localStorage.setItem("rbx-ai-history",JSON.stringify(history));}catch(e){}}}
+ history.forEach(m=>{const node=document.createElement("div");node.className="rbx-msg "+(m.role==="user"?"user":"ai");node.textContent=m.content;messagesEl.appendChild(node);});
+ if(history.length)messagesEl.scrollTop=messagesEl.scrollHeight;
+ open.addEventListener("click",()=>{panel.classList.add("open");input.focus();});
+ close.addEventListener("click",()=>panel.classList.remove("open"));
+ async function sendMessage(){
+  const text=input.value.trim();if(!text||send.disabled)return;
+  const accessCode=sessionStorage.getItem("rbx-ai-access")||prompt("Enter your private RBX AI access code:");
+  if(!accessCode){addMessage("assistant","Access code is required to use RBX AI.");return;}
+  sessionStorage.setItem("rbx-ai-access",accessCode);
+  addMessage("user",text);input.value="";send.disabled=true;send.textContent="...";
+  const typing=document.createElement("div");typing.className="rbx-msg ai";typing.textContent="Thinking…";messagesEl.appendChild(typing);messagesEl.scrollTop=messagesEl.scrollHeight;
+  try{
+   const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","x-rbx-access-code":accessCode},body:JSON.stringify({messages:history.slice(-20),collection:data})});
+   const payload=await response.json().catch(()=>({}));
+   if(response.status===401){sessionStorage.removeItem("rbx-ai-access");throw new Error("Access code incorrect. Reopen chat and enter the correct code.");}
+   if(!response.ok)throw new Error(payload.error||"Request failed ("+response.status+").");
+   typing.remove();addMessage("assistant",payload.reply||"No response received.");
+  }catch(error){typing.textContent="Error: "+error.message;}
+  finally{send.disabled=false;send.textContent="Send";input.focus();}
+ }
+ send.addEventListener("click",sendMessage);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+})();
+
 </script></body></html>
