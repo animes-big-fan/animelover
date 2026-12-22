@@ -256,7 +256,7 @@ search.addEventListener("input",render);init();
  keySave.addEventListener("click",()=>{const s={provider:providerEl.value,model:modelEl.value.trim(),endpoint:endpointEl.value.trim(),key:keyInput.value.trim()};if(!s.model||!s.endpoint||!s.key){keyStatus.textContent="Please enter the API endpoint, model ID and API key.";return;}try{sessionStorage.setItem("rbx-ai-settings",JSON.stringify(s));keyStatus.textContent="Settings saved for this browser tab.";}catch(e){keyStatus.textContent="Could not save settings in this browser session.";}});
 
  const STORAGE_KEY="rbx-ai-chats-v2";
- let chats=[],activeId=null;
+ let chats=[],activeId=null,activeRequestController=null;
  function makeId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
  function saveChats(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));}catch(e){keyStatus.textContent="Browser storage is full or unavailable; chat history may not persist.";}}
  try{
@@ -316,11 +316,12 @@ search.addEventListener("input",render);init();
  close.addEventListener("click",()=>panel.classList.remove("open"));
  function chatUrl(base){let url=base.replace(/\/+$/,"");if(!/\/chat\/completions$/i.test(url))url+="/chat/completions";return url;}
  async function sendMessage(){
+  if(activeRequestController){activeRequestController.abort();return;}
   const message=input.value.trim();if(!message||send.disabled)return;
   let s={};try{s=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
   if(!s.key||!s.endpoint||!s.model){keyStatus.textContent="Choose a provider and enter its API endpoint, model ID and API key, then click Save settings.";keyInput.focus();return;}
   if(!activeChat())createChat();
-  addMessage("user",message);input.value="";send.disabled=true;send.textContent="...";
+  addMessage("user",message);input.value="";activeRequestController=new AbortController();const requestSignal=activeRequestController.signal;send.disabled=false;send.textContent="Stop";send.title="Stop generating";
   const typing=document.createElement("div");typing.className="rbx-msg ai";typing.textContent="Thinking…";messagesEl.appendChild(typing);messagesEl.scrollTop=messagesEl.scrollHeight;
   try{
    const context="Website collection data: "+JSON.stringify(data||{});
@@ -332,20 +333,20 @@ search.addEventListener("input",render);init();
     const systemText=messages.find(m=>m.role==="system")?.content||"You are RBX AI.";
     const base=s.endpoint.replace(/\/+$/,"").replace(/\/v1beta$/,"");
     const url=base+"/v1beta/models/"+encodeURIComponent(s.model)+":generateContent?key="+encodeURIComponent(s.key);
-    response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:geminiMessages,generationConfig:{temperature:0.7}})});
+    response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:geminiMessages,generationConfig:{temperature:0.7}}),signal:requestSignal});
     payload=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(payload.error?.message||("Gemini API request failed ("+response.status+"). Check API key, model and quota."));
     reply=(payload.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
    }else{
-    response=await fetch(chatUrl(s.endpoint),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.key},body:JSON.stringify({model:s.model,messages,temperature:0.7})});
+    response=await fetch(chatUrl(s.endpoint),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.key},body:JSON.stringify({model:s.model,messages,temperature:0.7}),signal:requestSignal});
     payload=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error((payload.error?.message||payload.message||("API request failed ("+response.status+")."))+" Check key, model, endpoint, credits and provider CORS support.");
     reply=payload.choices?.[0]?.message?.content;
    }
    if(typeof reply!=="string"||!reply.trim())throw new Error("No text response returned. Check model availability and API response.");
    typing.remove();addMessage("assistant",reply.trim());
-  }catch(e){typing.textContent="Error: "+e.message;}
-  finally{send.disabled=false;send.textContent="Send";input.focus();}
+  }catch(e){if(e.name==="AbortError"){typing.textContent="Generation stopped.";}else{typing.textContent="Error: "+e.message;}}
+  finally{activeRequestController=null;send.disabled=false;send.textContent="Send";send.title="Send message";input.focus();}
  }
  send.addEventListener("click",sendMessage);
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
