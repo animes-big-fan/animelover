@@ -28,6 +28,7 @@ The chat supports providers that expose the OpenAI-compatible **Chat Completions
 - Groq
 - Together AI
 - Mistral
+- DeepSeek (`https://api.deepseek.com`, default model `deepseek-flash`)
 - Custom OpenAI-compatible endpoints
 
 Open the chat widget, select a provider, enter the model ID and API key, confirm/edit the API base URL, then click **Save settings**. For a custom provider, enter its API base URL (for example, a URL ending in `/v1`); the site appends `/chat/completions`.
