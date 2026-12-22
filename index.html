@@ -109,6 +109,10 @@ function showPoster(url,title,placeholder){
 function loadPoster(title,box,placeholder){
  const kind=box.closest(".card")?.dataset.kind||"";
  if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(kind))return;
+ if(title==="Re:Zero"){
+  showPoster("https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21355-wRVUrGxpvIQQ.jpg",title,placeholder);
+  return;
+ }
  const localUrl="./images/"+posterSlug(title)+".jpg";
  const local=document.createElement("img");local.alt=title+" poster";local.loading="lazy";local.decoding="async";
  local.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(local);};
