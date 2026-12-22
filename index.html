@@ -109,13 +109,6 @@ function showPoster(url,title,placeholder){
 function loadPoster(title,box,placeholder){
  const kind=box.closest(".card")?.dataset.kind||"";
  if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(kind))return;
- const customPosters={"Re:Zero":"https://static.zerochan.net/Re%3AZero.Kara.Hajimeru.Isekai.Seikatsu.1024.2153679.webp"};
- if(customPosters[title]){
-  const custom=document.createElement("img");custom.alt=title+" poster";custom.loading="lazy";custom.decoding="async";
-  custom.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(custom);};
-  custom.onerror=()=>{custom.remove();if(posterCache.has(title)){const cached=posterCache.get(title);if(cached)showPoster(cached,title,placeholder);return;}posterQueue.push({title,placeholder});runPosterQueue();};
-  custom.src=customPosters[title];return;
- }
  const localUrl="./images/"+posterSlug(title)+".jpg";
  const local=document.createElement("img");local.alt=title+" poster";local.loading="lazy";local.decoding="async";
  local.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(local);};
@@ -166,7 +159,7 @@ async function runPosterQueue(){
   const {title,placeholder}=posterQueue.shift();
   if(!placeholder.isConnected||posterCache.has(title))continue;
   let posterUrl="";
-  const aliases={"The Fragrant Flower Blooms with Dignity":"Kaoru Hana wa Rin to Saku","Smoking Behind the Supermarket with You":"Super no Ura de Yani Suu Futari","Solo Leaving":"Solo Leveling","Fool Night 2026":"Fool Night"};
+  const aliases={"Re:Zero":"Re:Zero kara Hajimeru Isekai Seikatsu","The Fragrant Flower Blooms with Dignity":"Kaoru Hana wa Rin to Saku","Smoking Behind the Supermarket with You":"Super no Ura de Yani Suu Futari","Solo Leaving":"Solo Leveling","Fool Night 2026":"Fool Night"};
   const queries=[title];if(aliases[title])queries.push(aliases[title]);
   for(const query of queries){
    try{posterUrl=await requestAniListPoster(query);}catch(e){posterUrl="";}
