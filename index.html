@@ -109,6 +109,13 @@ function showPoster(url,title,placeholder){
 function loadPoster(title,box,placeholder){
  const kind=box.closest(".card")?.dataset.kind||"";
  if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(kind))return;
+ const customPosters={"Re:Zero":"https://static.zerochan.net/Re%3AZero.Kara.Hajimeru.Isekai.Seikatsu.1024.2153679.webp"};
+ if(customPosters[title]){
+  const custom=document.createElement("img");custom.alt=title+" poster";custom.loading="lazy";custom.decoding="async";
+  custom.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(custom);};
+  custom.onerror=()=>{custom.remove();posterQueue.push({title,placeholder});runPosterQueue();};
+  custom.src=customPosters[title];return;
+ }
  const localUrl="./images/"+posterSlug(title)+".jpg";
  const local=document.createElement("img");local.alt=title+" poster";local.loading="lazy";local.decoding="async";
  local.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(local);};
