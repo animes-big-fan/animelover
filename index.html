@@ -40,6 +40,11 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 /* RBX AI chat */
+#rbxApiKeyRow{padding:10px 13px;border-bottom:1px solid var(--line);display:flex;gap:7px;align-items:center}
+#rbxApiKey{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:12px inherit;outline:none}
+#rbxApiKeySave{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 10px;font-size:11px;cursor:pointer}
+#rbxApiKeyStatus{padding:0 13px 8px;color:var(--muted);font-size:10px}
+
 #rbxChatOpen{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;padding:14px 19px;background:linear-gradient(135deg,#a78bfa,#67e8f9);color:#10121b;font-weight:850;box-shadow:0 8px 30px #0005;cursor:pointer}
 #rbxChatPanel{position:fixed;right:22px;bottom:84px;z-index:21;width:min(420px,calc(100vw - 28px));height:min(620px,calc(100vh - 115px));display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0008;overflow:hidden}
 #rbxChatPanel.open{display:flex}
@@ -69,9 +74,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 <button id="rbxChatOpen" type="button">✦ Chat with RBX AI</button>
 <aside id="rbxChatPanel" aria-label="RBX AI chat">
  <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Anime assistant · Powered by OpenAI</small></div><button id="rbxChatClose" type="button">Close</button></div>
+ <div id="rbxApiKeyRow"><input id="rbxApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your OpenAI API key (sk-...)" aria-label="OpenAI API key"><button id="rbxApiKeySave" type="button">Save key</button></div><div id="rbxApiKeyStatus">Enter your own API key. It stays in this browser tab and is used directly with OpenAI.</div>
  <div id="rbxChatMessages" aria-live="polite"><div class="rbx-msg ai">Hello! I'm RBX AI. Ask me about your anime collection or anything else.</div></div>
  <div class="rbx-chat-compose"><textarea id="rbxChatInput" rows="1" placeholder="Write a message..." aria-label="Message"></textarea><button id="rbxChatSend" type="button">Send</button></div>
- <div class="rbx-chat-note">Chats are saved in this browser. API usage may incur charges.</div>
+ <div class="rbx-chat-note">Your API usage is billed to your OpenAI account. Never enter a key on a site you do not trust.</div>
 </aside>
 <footer>RBX ANIME · Built for your collection · Poster artwork sourced from AniList / MyAnimeList data</footer>
 <script>
@@ -216,13 +222,18 @@ async function init(){
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();});
 search.addEventListener("input",render);init();
 
-/* RBX AI */
+/* RBX AI — each visitor uses their own OpenAI API key */
 (()=>{
  const panel=document.getElementById("rbxChatPanel"),open=document.getElementById("rbxChatOpen");
  const close=document.getElementById("rbxChatClose"),messagesEl=document.getElementById("rbxChatMessages");
  const input=document.getElementById("rbxChatInput"),send=document.getElementById("rbxChatSend");
+ const keyInput=document.getElementById("rbxApiKey"),keySave=document.getElementById("rbxApiKeySave"),keyStatus=document.getElementById("rbxApiKeyStatus");
  if(!panel||!open)return;
  let history=[];try{history=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");if(!Array.isArray(history))history=[];}catch(e){history=[];}
+ try{keyInput.value=sessionStorage.getItem("rbx-openai-key")||"";}catch(e){}
+ function updateKeyStatus(){keyStatus.textContent=keyInput.value.trim()?"API key entered for this tab. Click Save key to use it.":"Enter your own OpenAI API key. It is kept in this tab's session storage.";}
+ keySave.addEventListener("click",()=>{const key=keyInput.value.trim();if(!key){sessionStorage.removeItem("rbx-openai-key");keyStatus.textContent="API key cleared.";return;}if(!key.startsWith("sk-")){keyStatus.textContent="That does not look like an OpenAI API key.";return;}sessionStorage.setItem("rbx-openai-key",key);keyStatus.textContent="API key saved for this tab session.";});
+ keyInput.addEventListener("change",updateKeyStatus);
  function addMessage(role,text,save=true){const node=document.createElement("div");node.className="rbx-msg "+(role==="user"?"user":"ai");node.textContent=text;messagesEl.appendChild(node);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role,content:text});history=history.slice(-24);try{localStorage.setItem("rbx-ai-history",JSON.stringify(history));}catch(e){}}}
  history.forEach(m=>{const node=document.createElement("div");node.className="rbx-msg "+(m.role==="user"?"user":"ai");node.textContent=m.content;messagesEl.appendChild(node);});
  if(history.length)messagesEl.scrollTop=messagesEl.scrollHeight;
@@ -230,22 +241,24 @@ search.addEventListener("input",render);init();
  close.addEventListener("click",()=>panel.classList.remove("open"));
  async function sendMessage(){
   const text=input.value.trim();if(!text||send.disabled)return;
-  const accessCode=sessionStorage.getItem("rbx-ai-access")||prompt("Enter your private RBX AI access code:");
-  if(!accessCode){addMessage("assistant","Access code is required to use RBX AI.");return;}
-  sessionStorage.setItem("rbx-ai-access",accessCode);
+  const apiKey=sessionStorage.getItem("rbx-openai-key")||keyInput.value.trim();
+  if(!apiKey){keyStatus.textContent="Enter your OpenAI API key above, then click Save key.";keyInput.focus();return;}
+  if(!sessionStorage.getItem("rbx-openai-key"))sessionStorage.setItem("rbx-openai-key",apiKey);
   addMessage("user",text);input.value="";send.disabled=true;send.textContent="...";
   const typing=document.createElement("div");typing.className="rbx-msg ai";typing.textContent="Thinking…";messagesEl.appendChild(typing);messagesEl.scrollTop=messagesEl.scrollHeight;
   try{
-   const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","x-rbx-access-code":accessCode},body:JSON.stringify({messages:history.slice(-20),collection:data})});
+   const apiInput=history.slice(-20).map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}));
+   const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},body:JSON.stringify({model:"gpt-6.3-astra",input:apiInput})});
    const payload=await response.json().catch(()=>({}));
-   if(response.status===401){sessionStorage.removeItem("rbx-ai-access");throw new Error("Access code incorrect. Reopen chat and enter the correct code.");}
-   if(!response.ok)throw new Error(payload.error||"Request failed ("+response.status+").");
-   typing.remove();addMessage("assistant",payload.reply||"No response received.");
+   if(!response.ok){const detail=payload.error?.message||("OpenAI request failed ("+response.status+").");throw new Error(detail);}
+   let reply=payload.output_text||"";
+   if(!reply&&Array.isArray(payload.output))reply=payload.output.flatMap(o=>o.content||[]).filter(x=>x.type==="output_text").map(x=>x.text||"").join("\n");
+   if(!reply)reply="No text response received.";
+   typing.remove();addMessage("assistant",reply);
   }catch(error){typing.textContent="Error: "+error.message;}
   finally{send.disabled=false;send.textContent="Send";input.focus();}
  }
  send.addEventListener("click",sendMessage);
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
 })();
-
 </script></body></html>
