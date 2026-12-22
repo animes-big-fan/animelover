@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 <aside id="rbxChatPanel" aria-label="RBX AI chat">
  <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Connect an AI API provider</small></div><button id="rbxChatClose" type="button">Close</button></div>
 <div id="rbxApiKeyRow">
-<select id="rbxProvider" aria-label="API provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="together">Together AI</option><option value="mistral">Mistral</option><option value="custom">Custom / OpenAI-compatible</option></select>
+<select id="rbxProvider" aria-label="API provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="together">Together AI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="custom">Custom / OpenAI-compatible</option></select>
 <input id="rbxModel" type="text" placeholder="Model ID (e.g. gpt-4.1-mini)" aria-label="Model ID">
 <input id="rbxEndpoint" type="url" placeholder="API base URL (auto-filled; editable)" aria-label="API endpoint" style="grid-column:1/-1">
 <input id="rbxApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste this provider's API key" aria-label="API key">
@@ -236,7 +236,7 @@ search.addEventListener("input",render);init();
  const providerEl=document.getElementById("rbxProvider"),modelEl=document.getElementById("rbxModel"),endpointEl=document.getElementById("rbxEndpoint");
  const keyInput=document.getElementById("rbxApiKey"),keySave=document.getElementById("rbxApiKeySave"),keyStatus=document.getElementById("rbxApiKeyStatus");
  if(!panel||!open)return;
- const presets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4.1-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},custom:{url:"",model:""}};
+ const presets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4.1-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},custom:{url:"",model:""}};
  let history=[];try{history=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");if(!Array.isArray(history))history=[];}catch(e){}
  let saved={};try{saved=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
  function applySettings(s){providerEl.value=s.provider||"openai";const p=presets[providerEl.value]||presets.custom;modelEl.value=s.model||p.model;endpointEl.value=s.endpoint||p.url;keyInput.value=s.key||"";}
