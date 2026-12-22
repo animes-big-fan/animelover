@@ -20,13 +20,18 @@ The script creates an `images/` folder and downloads posters for anime series an
 Western animation and live-action titles remain in their separate collection sections and are not queried through the anime poster API.
 
 
-## RBX AI chat (Vercel deployment required)
+## RBX AI chat
 
-The GitHub Pages site is static and cannot securely store an OpenAI API key or run the chat backend. Deploy this repository to Vercel to enable the `/api/chat` serverless function.
+The chat supports providers that expose the OpenAI-compatible **Chat Completions** API:
+- OpenAI
+- OpenRouter
+- Groq
+- Together AI
+- Mistral
+- Custom OpenAI-compatible endpoints
 
-In Vercel → Project → Settings → Environment Variables, add:
-- `OPENAI_API_KEY` — your secret OpenAI API key
-- `RBX_CHAT_ACCESS_CODE` — a separate private passcode that you choose for access to the chat
-- Optional: `OPENAI_MODEL` — defaults to `gpt-6.3-astra`
+Open the chat widget, select a provider, enter the model ID and API key, confirm/edit the API base URL, then click **Save settings**. For a custom provider, enter its API base URL (for example, a URL ending in `/v1`); the site appends `/chat/completions`.
 
-Apply variables to Production and redeploy. Do not commit API keys or passcodes to GitHub. The chat currently answers questions and can read the website collection; it does not yet perform write actions on the website.
+Each visitor supplies their own provider key. The key and provider settings are stored in that visitor's browser `sessionStorage`, not committed to this repository. Requests are sent directly from the browser to the selected provider, so the provider must allow browser CORS requests. Provider account credits, rate limits, model access and charges still apply.
+
+**Limitations and security:** this is not literally every API. APIs that do not support the OpenAI-compatible Chat Completions request/response format need a dedicated adapter. Because requests run in the browser, the visitor's own key is visible to that visitor and to browser developer tools/network inspection; only enter keys on a site you trust. For a shared site-wide secret, use a server-side proxy (such as the included `api/chat.js`) and store secrets as deployment environment variables, never in Git.
