@@ -154,7 +154,7 @@ async function runPosterQueue(){
  posterWorkerRunning=false;
 }
 async function init(){
- try{const r=await fetch("./data.json");data=await r.json();}
+ try{const r=await fetch("./data.json?v="+Date.now(),{cache:"no-store"});data=await r.json();}
  catch(e){content.innerHTML='<div class="empty">Could not load data.json. Make sure both files are in the repository root.</div>';return;}
  const watched=(data.watchedAnime||[]).length+(data.watchedAnimeMovies||[]).length+(data.watchedAnimation||[]).length+(data.watchedLiveAction||[]).length;
  document.getElementById("total").textContent=watched;
