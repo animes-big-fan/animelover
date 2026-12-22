@@ -30,7 +30,8 @@ main{max-width:1280px;margin:auto;padding:34px 24px 70px}
 .card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:cardIn .45s both}.card:hover{transform:translateY(-5px);border-color:#6652a5;box-shadow:0 12px 28px #00000018}\n@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}\n@keyframes fadeIn{from{opacity:0}to{opacity:1}}\nsection{animation:fadeIn .35s ease both}\nbutton,.search{transition:background-color .2s,border-color .2s,color .2s}
 .poster{height:220px;background:linear-gradient(135deg,#20283a,#161b29);position:relative;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster .placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:15px;color:#aab3c7;font-weight:700}
 .poster .kind{position:absolute;left:9px;top:9px;background:#080a11d9;border:1px solid #ffffff25;border-radius:7px;padding:4px 7px;font-size:10px;color:#e7e5ff}
-.info{padding:11px 12px 13px}.title{font-weight:700;font-size:13px;line-height:1.4;min-height:37px}.meta{color:var(--muted);font-size:11px;margin-top:6px}
+.info{padding:11px 12px 13px}.title{font-weight:700;font-size:13px;line-height:1.4;min-height:37px;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:11px;margin-top:6px}
+.section-actions{display:flex;align-items:center;gap:9px}.copy-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer}.copy-btn:hover{border-color:var(--accent);color:var(--accent)}.copy-all{font-size:12px}.copy-note{min-height:15px;color:var(--muted);font-size:10px;margin-top:5px}
 .empty{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
 footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:24px;font-size:12px}
 @media(max-width:760px){.top{padding:14px 16px}main{padding:24px 16px 50px}.hero{display:block}.stats{margin-top:18px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.poster{height:auto;aspect-ratio:2/3}.brand{font-size:19px}}
@@ -66,6 +67,10 @@ let savedTheme="dark";try{savedTheme=localStorage.getItem("rbx-theme")||"dark";}
 applyTheme(savedTheme);
 themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("rbx-theme",next);}catch(e){}});
 const content=document.getElementById("content"),search=document.getElementById("search");
+async function copyText(value){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);return true;}}catch(e){}
+ try{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();return ok;}catch(e){return false;}
+}
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function itemsFor(g){return (data[g.key]||[]).map(title=>({title,group:g}));}
 function render(){
@@ -74,15 +79,17 @@ function render(){
  groups.forEach(g=>{
   if(filter!=="all" && filter!==g.type)return;
   let items=itemsFor(g).filter(x=>x.title.toLowerCase().includes(q));if(!items.length)return;visible+=items.length;
-  const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><span class="count">${items.length} titles</span></div><div class="grid"></div>`;
+  const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><div class="section-actions"><span class="count">${items.length} titles</span><button class="copy-btn copy-all" type="button">Copy list</button></div></div><div class="grid"></div>`;
+  section.querySelector(".copy-all").addEventListener("click",async()=>{const ok=await copyText(items.map(x=>x.title).join("\n"));const button=section.querySelector(".copy-all");button.textContent=ok?"Copied!":"Copy failed";setTimeout(()=>{button.textContent="Copy list";},1500);});
   const grid=section.querySelector(".grid");
   content.appendChild(section);
-  items.forEach(item=>{
-   const card=document.createElement("article");card.className="card";card.dataset.kind=g.key;
+  items.forEach((item,index)=>{
+   const card=document.createElement("article");card.className="card";card.style.animationDelay=Math.min(index*35,350)+"ms";card.dataset.kind=g.key;
    const poster=document.createElement("div");poster.className="poster";
    const ph=document.createElement("div");ph.className="placeholder";ph.textContent=item.title;poster.appendChild(ph);
    const badge=document.createElement("span");badge.className="kind";badge.textContent=g.status;poster.appendChild(badge);
-   const info=document.createElement("div");info.className="info";info.innerHTML=`<div class="title">${esc(item.title)}</div><div class="meta">${g.label}</div>`;
+   const info=document.createElement("div");info.className="info";info.innerHTML=`<div class="title">${index+1}. ${esc(item.title)}</div><div class="meta">${g.label}</div><button class="copy-btn" type="button">Copy name</button><div class="copy-note" aria-live="polite"></div>`;
+   info.querySelector(".copy-btn").addEventListener("click",async()=>{const ok=await copyText(item.title);info.querySelector(".copy-note").textContent=ok?"Name copied":"Copy failed";});
    card.append(poster,info);grid.appendChild(card);loadPoster(item.title,poster,ph);
   });
  });
