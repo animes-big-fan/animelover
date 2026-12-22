@@ -260,7 +260,7 @@ search.addEventListener("input",render);init();
    if(s.provider==="gemini"){
     const geminiMessages=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
     const systemText=messages.find(m=>m.role==="system")?.content||"You are RBX AI.";
-    const base=s.endpoint.replace(/\\/+$/,"").replace(/\\/v1beta$/,"");
+    const base=s.endpoint.replace(/\/+$/,"").replace(/\/v1beta$/,"");
     const url=base+"/v1beta/models/"+encodeURIComponent(s.model)+":generateContent?key="+encodeURIComponent(s.key);
     response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:geminiMessages,generationConfig:{temperature:0.7}})});
     payload=await response.json().catch(()=>({}));
