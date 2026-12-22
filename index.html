@@ -61,7 +61,7 @@ function render(){
   const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><span class="count">${items.length} titles</span></div><div class="grid"></div>`;
   const grid=section.querySelector(".grid");
   items.forEach(item=>{
-   const card=document.createElement("article");card.className="card";card.dataset.kind=g.type;
+   const card=document.createElement("article");card.className="card";card.dataset.kind=g.key;
    const poster=document.createElement("div");poster.className="poster";
    const ph=document.createElement("div");ph.className="placeholder";ph.textContent=item.title;poster.appendChild(ph);
    const badge=document.createElement("span");badge.className="kind";badge.textContent=g.status;poster.appendChild(badge);
@@ -76,7 +76,7 @@ const posterCache=new Map(), posterQueue=[];
 let posterWorkerRunning=false;
 function loadPoster(title,box,placeholder){
  // Poster artwork is looked up only for Japanese anime and anime films.
- if(!["anime","animeMovies","watch","discussed"].includes(box.closest(".card")?.dataset.kind||""))return;
+ if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(box.closest(".card")?.dataset.kind||""))return;
  if(posterCache.has(title)){const url=posterCache.get(title);if(url)showPoster(url);return;}
  posterQueue.push({title,placeholder});runPosterQueue();
  function showPoster(url){
