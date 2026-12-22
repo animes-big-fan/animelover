@@ -1,16 +1,20 @@
 # RBX ANIME
+A static personal anime and animation collection website.
 
-A lightweight static anime collection website.
+## Deploy
+1. Keep `index.html` and `data.json` in the repository root.
+2. Open **Settings → Pages**.
+3. Select **Deploy from a branch**, branch **main**, folder **/(root)**, then Save.
+4. Site URL: https://animes-big-fan.github.io/animelover/
 
-## Deploy with GitHub Pages
-1. Create a public GitHub repository named `animelover` under your account.
-2. Upload `index.html` and `data.json` to the repository root (not inside another folder).
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Choose branch **main** and folder **/(root)**, then Save.
-6. Your site will appear at `https://animes-big-fan.github.io/animelover/`.
+## Download posters to local files
+The site checks `images/<title-slug>.jpg` first. If a local poster is missing, it tries Jikan as a fallback. For reliable hosting, download and commit the local poster files:
 
-Poster images are fetched from the public Jikan API at page load. The site itself remains static and lightweight. Poster lookup depends on the public API and internet availability; some titles may need a manually selected image later.
+```powershell
+py -m pip install requests
+py download_posters.py
+```
 
-## Updating your list
-Edit `data.json` and commit the change. The site reads its lists directly from that file.
+The script creates an `images/` folder and downloads posters for anime series and anime movies. Review any titles it reports as NOT FOUND; automated title matching is not perfect. Then upload/commit the entire `images/` folder to the repository root.
+
+Western animation and live-action titles remain in their separate collection sections and are not queried through the anime poster API.
