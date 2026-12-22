@@ -60,6 +60,16 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 #rbxChatSend:disabled{opacity:.5;cursor:wait}.rbx-chat-note{padding:0 13px 10px;color:var(--muted);font-size:10px}
 @media(max-width:480px){#rbxChatOpen{right:14px;bottom:14px}#rbxChatPanel{right:7px;bottom:72px;width:calc(100vw - 14px);height:calc(100vh - 90px)}}
 
+
+/* Browser-local chat history */
+.rbx-history-bar{display:flex;gap:7px;padding:9px 11px;border-bottom:1px solid var(--line);align-items:center}
+.rbx-history-bar button,.rbx-history-item button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer}
+.rbx-history-list{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0}
+.rbx-history-item{display:flex;align-items:center;gap:4px;max-width:190px;flex:0 0 auto;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--bg)}
+.rbx-history-item.active{border-color:var(--accent)}
+.rbx-history-item .rbx-chat-select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px;border:0;background:transparent;text-align:left}
+.rbx-history-item .rbx-chat-delete{padding:5px 7px;color:#ef9292}
+.rbx-history-empty{color:var(--muted);font-size:10px;white-space:nowrap;padding:6px}
 </style></head>
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">MY COLLECTION · 2026</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
@@ -73,7 +83,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 </main>
 <button id="rbxChatOpen" type="button">✦ Chat with RBX AI</button>
 <aside id="rbxChatPanel" aria-label="RBX AI chat">
- <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Connect an AI API provider</small></div><button id="rbxChatClose" type="button">Close</button></div>
+ <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Chat history is saved in this browser</small></div><button id="rbxChatClose" type="button">Close</button></div>
+<div class="rbx-history-bar"><button id="rbxNewChat" type="button">+ New chat</button><div id="rbxChatList" class="rbx-history-list" aria-label="Saved chats"></div><button id="rbxDeleteAllChats" type="button" title="Delete all saved chats">Delete all</button></div>
 <div id="rbxApiKeyRow">
 <select id="rbxProvider" aria-label="API provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="together">Together AI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="gemini">Google Gemini</option><option value="custom">Custom / OpenAI-compatible</option></select>
 <input id="rbxModel" type="text" placeholder="Model ID (e.g. gpt-4.1-mini)" aria-label="Model ID">
@@ -228,34 +239,93 @@ async function init(){
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();});
 search.addEventListener("input",render);init();
 
-/* RBX AI — configurable OpenAI-compatible API providers */
+/* RBX AI — browser-local multiple chat history */
 (()=>{
  const panel=document.getElementById("rbxChatPanel"),open=document.getElementById("rbxChatOpen");
  const close=document.getElementById("rbxChatClose"),messagesEl=document.getElementById("rbxChatMessages");
  const input=document.getElementById("rbxChatInput"),send=document.getElementById("rbxChatSend");
  const providerEl=document.getElementById("rbxProvider"),modelEl=document.getElementById("rbxModel"),endpointEl=document.getElementById("rbxEndpoint");
  const keyInput=document.getElementById("rbxApiKey"),keySave=document.getElementById("rbxApiKeySave"),keyStatus=document.getElementById("rbxApiKeyStatus");
+ const listEl=document.getElementById("rbxChatList"),newChatBtn=document.getElementById("rbxNewChat"),deleteAllBtn=document.getElementById("rbxDeleteAllChats");
  if(!panel||!open)return;
  const presets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4.1-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},gemini:{url:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-3.8-flash"},custom:{url:"",model:""}};
- let history=[];try{history=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");if(!Array.isArray(history))history=[];}catch(e){}
  let saved={};try{saved=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
  function applySettings(s){providerEl.value=s.provider||"openai";const p=presets[providerEl.value]||presets.custom;modelEl.value=s.model||p.model;endpointEl.value=s.endpoint||p.url;keyInput.value=s.key||"";}
  applySettings(saved);
  providerEl.addEventListener("change",()=>{const p=presets[providerEl.value]||presets.custom;endpointEl.value=p.url;modelEl.value=p.model;if(providerEl.value==="custom")keyStatus.textContent="Enter the provider's OpenAI-compatible base URL, model ID and API key.";});
- keySave.addEventListener("click",()=>{const s={provider:providerEl.value,model:modelEl.value.trim(),endpoint:endpointEl.value.trim(),key:keyInput.value.trim()};if(!s.model||!s.endpoint||!s.key){keyStatus.textContent="Please enter the API endpoint, model ID and API key.";return;}try{sessionStorage.setItem("rbx-ai-settings",JSON.stringify(s));saved=s;keyStatus.textContent="Settings saved for this browser tab.";}catch(e){keyStatus.textContent="Could not save settings in this browser session."; }});
- function addMessage(role,text,save=true){const n=document.createElement("div");n.className="rbx-msg "+(role==="user"?"user":"ai");n.textContent=text;messagesEl.appendChild(n);messagesEl.scrollTop=messagesEl.scrollHeight;if(save){history.push({role,content:text});history=history.slice(-24);try{localStorage.setItem("rbx-ai-history",JSON.stringify(history));}catch(e){}}}
- messagesEl.innerHTML="";history.forEach(m=>{const n=document.createElement("div");n.className="rbx-msg "+(m.role==="user"?"user":"ai");n.textContent=m.content;messagesEl.appendChild(n);});if(history.length)messagesEl.scrollTop=messagesEl.scrollHeight;
- open.addEventListener("click",()=>{panel.classList.add("open");input.focus();});close.addEventListener("click",()=>panel.classList.remove("open"));
+ keySave.addEventListener("click",()=>{const s={provider:providerEl.value,model:modelEl.value.trim(),endpoint:endpointEl.value.trim(),key:keyInput.value.trim()};if(!s.model||!s.endpoint||!s.key){keyStatus.textContent="Please enter the API endpoint, model ID and API key.";return;}try{sessionStorage.setItem("rbx-ai-settings",JSON.stringify(s));keyStatus.textContent="Settings saved for this browser tab.";}catch(e){keyStatus.textContent="Could not save settings in this browser session.";}});
+
+ const STORAGE_KEY="rbx-ai-chats-v2";
+ let chats=[],activeId=null;
+ function makeId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
+ function saveChats(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));}catch(e){keyStatus.textContent="Browser storage is full or unavailable; chat history may not persist.";}}
+ try{
+  const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+  if(Array.isArray(parsed))chats=parsed.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages));
+  if(!chats.length){
+   const old=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");
+   if(Array.isArray(old)&&old.length){chats=[{id:makeId(),title:String(old.find(m=>m.role==="user")?.content||"Previous chat").slice(0,42),messages:old.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string"),updatedAt:Date.now()}];saveChats();}
+  }
+ }catch(e){chats=[];}
+ function activeChat(){return chats.find(c=>c.id===activeId)||null;}
+ function createChat(){
+  const chat={id:makeId(),title:"New chat",messages:[],updatedAt:Date.now()};
+  chats.unshift(chat);activeId=chat.id;saveChats();renderChatList();renderMessages();input.focus();
+ }
+ function renderChatList(){
+  listEl.innerHTML="";
+  if(!chats.length){const empty=document.createElement("span");empty.className="rbx-history-empty";empty.textContent="No saved chats yet";listEl.appendChild(empty);return;}
+  chats.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  chats.forEach(chat=>{
+   const item=document.createElement("div");item.className="rbx-history-item"+(chat.id===activeId?" active":"");
+   const select=document.createElement("button");select.type="button";select.className="rbx-chat-select";select.textContent=chat.title||"New chat";select.title=chat.title||"New chat";
+   select.addEventListener("click",()=>{activeId=chat.id;renderChatList();renderMessages();});
+   const del=document.createElement("button");del.type="button";del.className="rbx-chat-delete";del.textContent="×";del.title="Delete this chat";
+   del.addEventListener("click",()=>deleteChat(chat.id));
+   item.append(select,del);listEl.appendChild(item);
+  });
+ }
+ function renderMessages(){
+  messagesEl.innerHTML="";
+  const chat=activeChat();
+  if(!chat||!chat.messages.length){const welcome=document.createElement("div");welcome.className="rbx-msg ai";welcome.textContent="Hello! I'm RBX AI. Start a new conversation.";messagesEl.appendChild(welcome);}
+  else chat.messages.forEach(m=>{const n=document.createElement("div");n.className="rbx-msg "+(m.role==="user"?"user":"ai");n.textContent=m.content;messagesEl.appendChild(n);});
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+ }
+ function addMessage(role,text){
+  let chat=activeChat();if(!chat){createChat();chat=activeChat();}
+  chat.messages.push({role,content:text});
+  if(role==="user"&&chat.title==="New chat")chat.title=text.trim().replace(/\s+/g," ").slice(0,42)||( "New chat");
+  chat.updatedAt=Date.now();saveChats();renderChatList();renderMessages();
+ }
+ function deleteChat(id){
+  const chat=chats.find(c=>c.id===id);if(!chat)return;
+  if(!confirm('Delete chat "'+(chat.title||"New chat")+'"? This only deletes its saved copy in this browser.'))return;
+  chats=chats.filter(c=>c.id!==id);
+  if(activeId===id)activeId=chats[0]?.id||null;
+  saveChats();renderChatList();renderMessages();
+ }
+ newChatBtn.addEventListener("click",createChat);
+ deleteAllBtn.addEventListener("click",()=>{
+  if(!chats.length)return;
+  if(!confirm("Delete all saved chats from this browser? This cannot be undone."))return;
+  chats=[];activeId=null;saveChats();renderChatList();renderMessages();
+ });
+ renderChatList();activeId=chats[0]?.id||null;renderChatList();renderMessages();
+ open.addEventListener("click",()=>{panel.classList.add("open");input.focus();});
+ close.addEventListener("click",()=>panel.classList.remove("open"));
  function chatUrl(base){let url=base.replace(/\/+$/,"");if(!/\/chat\/completions$/i.test(url))url+="/chat/completions";return url;}
  async function sendMessage(){
   const message=input.value.trim();if(!message||send.disabled)return;
   let s={};try{s=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
   if(!s.key||!s.endpoint||!s.model){keyStatus.textContent="Choose a provider and enter its API endpoint, model ID and API key, then click Save settings.";keyInput.focus();return;}
+  if(!activeChat())createChat();
   addMessage("user",message);input.value="";send.disabled=true;send.textContent="...";
   const typing=document.createElement("div");typing.className="rbx-msg ai";typing.textContent="Thinking…";messagesEl.appendChild(typing);messagesEl.scrollTop=messagesEl.scrollHeight;
   try{
    const context="Website collection data: "+JSON.stringify(data||{});
-   const messages=[{role:"system",content:"You are RBX AI. Reply in the same language as the user (Bangla, Banglish or English). Be accurate and do not claim to modify the website. "+context},...history.slice(-20).map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))];
+   const chat=activeChat();
+   const messages=[{role:"system",content:"You are RBX AI. Reply in the same language as the user (Bangla, Banglish or English). Be accurate and do not claim to modify the website. "+context},...chat.messages.slice(-20).map(m=>({role:m.role,content:m.content}))];
    let response,payload,reply;
    if(s.provider==="gemini"){
     const geminiMessages=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
@@ -277,6 +347,7 @@ search.addEventListener("input",render);init();
   }catch(e){typing.textContent="Error: "+e.message;}
   finally{send.disabled=false;send.textContent="Send";input.focus();}
  }
- send.addEventListener("click",sendMessage);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+ send.addEventListener("click",sendMessage);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
 })();
 </script></body></html>
