@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 <aside id="rbxChatPanel" aria-label="RBX AI chat">
  <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Connect an AI API provider</small></div><button id="rbxChatClose" type="button">Close</button></div>
 <div id="rbxApiKeyRow">
-<select id="rbxProvider" aria-label="API provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="together">Together AI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="custom">Custom / OpenAI-compatible</option></select>
+<select id="rbxProvider" aria-label="API provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="together">Together AI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="gemini">Google Gemini</option><option value="custom">Custom / OpenAI-compatible</option></select>
 <input id="rbxModel" type="text" placeholder="Model ID (e.g. gpt-4.1-mini)" aria-label="Model ID">
 <input id="rbxEndpoint" type="url" placeholder="API base URL (auto-filled; editable)" aria-label="API endpoint" style="grid-column:1/-1">
 <input id="rbxApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste this provider's API key" aria-label="API key">
@@ -236,7 +236,7 @@ search.addEventListener("input",render);init();
  const providerEl=document.getElementById("rbxProvider"),modelEl=document.getElementById("rbxModel"),endpointEl=document.getElementById("rbxEndpoint");
  const keyInput=document.getElementById("rbxApiKey"),keySave=document.getElementById("rbxApiKeySave"),keyStatus=document.getElementById("rbxApiKeyStatus");
  if(!panel||!open)return;
- const presets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4.1-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},custom:{url:"",model:""}};
+ const presets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4.1-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},gemini:{url:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-3.8-flash"},custom:{url:"",model:""}};
  let history=[];try{history=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");if(!Array.isArray(history))history=[];}catch(e){}
  let saved={};try{saved=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
  function applySettings(s){providerEl.value=s.provider||"openai";const p=presets[providerEl.value]||presets.custom;modelEl.value=s.model||p.model;endpointEl.value=s.endpoint||p.url;keyInput.value=s.key||"";}
@@ -256,11 +256,23 @@ search.addEventListener("input",render);init();
   try{
    const context="Website collection data: "+JSON.stringify(data||{});
    const messages=[{role:"system",content:"You are RBX AI. Reply in the same language as the user (Bangla, Banglish or English). Be accurate and do not claim to modify the website. "+context},...history.slice(-20).map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}))];
-   const response=await fetch(chatUrl(s.endpoint),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.key},body:JSON.stringify({model:s.model,messages,temperature:0.7})});
-   const payload=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error((payload.error?.message||payload.message||("API request failed ("+response.status+")."))+" Check key, model, endpoint, credits and provider CORS support.");
-   const reply=payload.choices?.[0]?.message?.content;
-   if(typeof reply!=="string"||!reply.trim())throw new Error("No text response. This API may not support OpenAI-compatible Chat Completions.");
+   let response,payload,reply;
+   if(s.provider==="gemini"){
+    const geminiMessages=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+    const systemText=messages.find(m=>m.role==="system")?.content||"You are RBX AI.";
+    const base=s.endpoint.replace(/\\/+$/,"").replace(/\\/v1beta$/,"");
+    const url=base+"/v1beta/models/"+encodeURIComponent(s.model)+":generateContent?key="+encodeURIComponent(s.key);
+    response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:geminiMessages,generationConfig:{temperature:0.7}})});
+    payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error?.message||("Gemini API request failed ("+response.status+"). Check API key, model and quota."));
+    reply=(payload.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+   }else{
+    response=await fetch(chatUrl(s.endpoint),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.key},body:JSON.stringify({model:s.model,messages,temperature:0.7})});
+    payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error((payload.error?.message||payload.message||("API request failed ("+response.status+")."))+" Check key, model, endpoint, credits and provider CORS support.");
+    reply=payload.choices?.[0]?.message?.content;
+   }
+   if(typeof reply!=="string"||!reply.trim())throw new Error("No text response returned. Check model availability and API response.");
    typing.remove();addMessage("assistant",reply.trim());
   }catch(e){typing.textContent="Error: "+e.message;}
   finally{send.disabled=false;send.textContent="Send";input.focus();}
