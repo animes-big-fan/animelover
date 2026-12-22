@@ -70,7 +70,64 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 .rbx-history-item .rbx-chat-select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px;border:0;background:transparent;text-align:left}
 .rbx-history-item .rbx-chat-delete{padding:5px 7px;color:#ef9292}
 .rbx-history-empty{color:var(--muted);font-size:10px;white-space:nowrap;padding:6px}
-</style></head>
+
+/* RBX AI visual refresh */
+#rbxChatOpen{
+ width:68px;height:68px;padding:0;display:grid;place-items:center;
+ border:1px solid rgba(255,255,255,.55);border-radius:50%;
+ color:#fff;font-size:29px;line-height:1;
+ background:radial-gradient(circle at 32% 25%,#fff 0 3%,#d8caff 4%,#a78bfa 25%,#6652c7 58%,#17152f 100%);
+ box-shadow:0 0 0 7px rgba(167,139,250,.10),0 8px 30px rgba(103,232,249,.22),0 0 35px rgba(167,139,250,.5);
+ isolation:isolate;overflow:visible;animation:rbxOrbFloat 3.2s ease-in-out infinite;
+}
+#rbxChatOpen::before{content:"";position:absolute;inset:-7px;border:1px solid rgba(167,139,250,.42);border-radius:50%;animation:rbxOrbPulse 2.4s ease-out infinite;z-index:-1}
+#rbxChatOpen::after{content:"";position:absolute;width:10px;height:10px;right:3px;top:5px;border-radius:50%;background:#67e8f9;box-shadow:0 0 13px #67e8f9;border:2px solid #111521}
+#rbxChatOpen span{filter:drop-shadow(0 2px 5px #27204e);transition:transform .25s}
+#rbxChatOpen:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 0 0 8px rgba(167,139,250,.13),0 12px 35px rgba(103,232,249,.3),0 0 45px rgba(167,139,250,.65)}
+#rbxChatOpen:hover span{transform:rotate(18deg) scale(1.12)}
+#rbxChatPanel{
+ display:flex;visibility:hidden;opacity:0;pointer-events:none;
+ transform:translateY(22px) scale(.94);transform-origin:bottom right;
+ background:linear-gradient(145deg,rgba(7,10,24,.91),rgba(12,13,30,.96)),url("https://images5.alphacoders.com/782/thumb-1920-782218.jpg") center/cover no-repeat;
+ border:1px solid rgba(190,173,255,.42);border-radius:23px;
+ box-shadow:0 25px 80px rgba(0,0,0,.65),0 0 35px rgba(132,104,237,.16);
+ transition:opacity .26s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility .26s;
+ backdrop-filter:blur(16px);
+}
+#rbxChatPanel.open{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+#rbxChatPanel.closing{opacity:0;transform:translateY(16px) scale(.96);pointer-events:none}
+.rbx-chat-head{background:linear-gradient(90deg,rgba(13,15,34,.94),rgba(29,22,56,.86));border-bottom:1px solid rgba(190,173,255,.2);padding:17px 18px}
+.rbx-chat-head strong{font-size:16px;letter-spacing:.3px;color:#fff}
+.rbx-chat-head small{color:#c5c1dc}
+#rbxChatClose{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.17);color:#fff;padding:7px 11px}
+.rbx-history-bar{background:rgba(9,11,27,.88);border-color:rgba(190,173,255,.17);gap:6px}
+.rbx-history-bar button,.rbx-history-item button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.15);color:#f4f1ff}
+.rbx-history-item{background:rgba(8,10,25,.78)}
+.rbx-history-item.active{border-color:#b9a3ff;box-shadow:0 0 0 1px rgba(185,163,255,.16)}
+#rbxApiKeyRow{background:rgba(8,10,25,.88);border-color:rgba(190,173,255,.17)}
+#rbxApiKeyRow input,#rbxApiKeyRow select{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.17);color:#fff}
+#rbxApiKeyRow select option{background:#17152d;color:#fff}
+#rbxApiKeyRow input::placeholder,#rbxChatInput::placeholder{color:#b7b1ca}
+#rbxApiKeyRow button{background:linear-gradient(135deg,#b49cff,#75dff0);border:0;color:#111326;font-weight:800}
+#rbxApiKeyStatus{background:rgba(8,10,25,.82);color:#d1cce3;padding-top:5px}
+#rbxChatMessages{background:linear-gradient(rgba(8,10,25,.55),rgba(8,10,25,.72));scrollbar-color:#7865b7 transparent}
+.rbx-msg.ai{background:rgba(20,22,45,.88);border:1px solid rgba(190,173,255,.22);color:#f5f2ff;backdrop-filter:blur(8px)}
+.rbx-msg.user{background:linear-gradient(135deg,#7657c7,#4c5eaa);border:1px solid rgba(255,255,255,.15);box-shadow:0 5px 15px rgba(0,0,0,.18)}
+.rbx-chat-compose{background:rgba(8,10,25,.94);border-color:rgba(190,173,255,.2);align-items:flex-end}
+#rbxChatInput{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#fff}
+#rbxChatInput:focus{border-color:#b49cff;box-shadow:0 0 0 3px rgba(180,156,255,.12)}
+#rbxChatSend{min-height:42px;min-width:66px;background:linear-gradient(135deg,#b49cff,#75dff0);box-shadow:0 4px 14px rgba(117,223,240,.15)}
+#rbxChatSend:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px)}
+.rbx-chat-note{background:rgba(8,10,25,.94);color:#aaa5c2;padding-top:5px}
+@keyframes rbxOrbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes rbxOrbPulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.28);opacity:0}}
+@media(max-width:480px){
+ #rbxChatOpen{width:60px;height:60px;right:16px;bottom:16px}
+ #rbxChatPanel{right:7px;bottom:84px;width:calc(100vw - 14px);height:min(720px,calc(100vh - 100px));border-radius:20px}
+ #rbxApiKeyRow{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){#rbxChatOpen,#rbxChatOpen::before{animation:none}#rbxChatPanel{transition:none}}
+\n</style></head>
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">MY COLLECTION · 2026</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
@@ -81,7 +138,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 </div></div>
 <div id="content"></div>
 </main>
-<button id="rbxChatOpen" type="button">✦ Chat with RBX AI</button>
+<button id="rbxChatOpen" type="button" aria-label="Open RBX AI chat" title="Chat with RBX AI"><span aria-hidden="true">✦</span></button>
 <aside id="rbxChatPanel" aria-label="RBX AI chat">
  <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Chat history is saved in this browser</small></div><button id="rbxChatClose" type="button">Close</button></div>
 <div class="rbx-history-bar"><button id="rbxNewChat" type="button">+ New chat</button><div id="rbxChatList" class="rbx-history-list" aria-label="Saved chats"></div><button id="rbxDeleteAllChats" type="button" title="Delete all saved chats">Delete all</button></div>
@@ -312,8 +369,8 @@ search.addEventListener("input",render);init();
   chats=[];activeId=null;saveChats();renderChatList();renderMessages();
  });
  renderChatList();activeId=chats[0]?.id||null;renderChatList();renderMessages();
- open.addEventListener("click",()=>{panel.classList.add("open");input.focus();});
- close.addEventListener("click",()=>panel.classList.remove("open"));
+ open.addEventListener("click",()=>{panel.classList.remove("closing");panel.classList.add("open");input.focus();});
+ close.addEventListener("click",()=>{panel.classList.add("closing");setTimeout(()=>{panel.classList.remove("open","closing");},280);});
  function chatUrl(base){let url=base.replace(/\/+$/,"");if(!/\/chat\/completions$/i.test(url))url+="/chat/completions";return url;}
  async function sendMessage(){
   if(activeRequestController){activeRequestController.abort();return;}
