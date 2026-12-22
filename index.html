@@ -60,6 +60,7 @@ function render(){
   let items=itemsFor(g).filter(x=>x.title.toLowerCase().includes(q));if(!items.length)return;visible+=items.length;
   const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><span class="count">${items.length} titles</span></div><div class="grid"></div>`;
   const grid=section.querySelector(".grid");
+  content.appendChild(section);
   items.forEach(item=>{
    const card=document.createElement("article");card.className="card";card.dataset.kind=g.key;
    const poster=document.createElement("div");poster.className="poster";
@@ -68,48 +69,61 @@ function render(){
    const info=document.createElement("div");info.className="info";info.innerHTML=`<div class="title">${esc(item.title)}</div><div class="meta">${g.label}</div>`;
    card.append(poster,info);grid.appendChild(card);loadPoster(item.title,poster,ph);
   });
-  content.appendChild(section);
  });
  if(!visible)content.innerHTML='<div class="empty">No titles found.</div>';
 }
 const posterCache=new Map(), posterQueue=[];
 let posterWorkerRunning=false;
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function loadPoster(title,box,placeholder){
- // Poster artwork is looked up only for Japanese anime and anime films.
- if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(box.closest(".card")?.dataset.kind||""))return;
- if(posterCache.has(title)){const url=posterCache.get(title);if(url)showPoster(url);return;}
+ const kind=box.closest(".card")?.dataset.kind||"";
+ if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(kind))return;
+ if(posterCache.has(title)){const url=posterCache.get(title);if(url)paintPoster(url);return;}
  posterQueue.push({title,placeholder});runPosterQueue();
- function showPoster(url){
+ function paintPoster(url){
   if(!placeholder.isConnected)return;
-  const img=new Image();img.loading="lazy";img.decoding="async";img.alt=title+" poster";img.src=url;
-  img.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(img)};
+  const img=document.createElement("img");
+  img.alt=title+" poster";img.loading="lazy";img.decoding="async";
+  img.onerror=()=>{img.remove();};
+  img.src=url;
+  img.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(img);};
  }
 }
 async function runPosterQueue(){
- if(posterWorkerRunning)return;posterWorkerRunning=true;
+ if(posterWorkerRunning)return;
+ posterWorkerRunning=true;
  while(posterQueue.length){
   const {title,placeholder}=posterQueue.shift();
   if(posterCache.has(title))continue;
-  let url="";
-  for(let attempt=0;attempt<3&&!url;attempt++){
-   try{
-    const response=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(title)+"&limit=5");
-    if(response.status===429){await new Promise(r=>setTimeout(r,1800*(attempt+1)));continue;}
-    if(!response.ok)throw new Error("Poster lookup failed");
-    const json=await response.json(),results=json.data||[];
-    const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
-    const exact=results.find(x=>norm(x.title||"")===norm(title)||norm(x.title_english||"")===norm(title));
-    const best=exact||results[0];
-    url=best?.images?.jpg?.large_image_url||best?.images?.jpg?.image_url||"";
-   }catch(e){await new Promise(r=>setTimeout(r,700));}
+  let posterUrl="";
+  const queryList=[title];
+  if(title==="The Fragrant Flower Blooms with Dignity")queryList.push("Kaoru Hana wa Rin to Saku");
+  if(title==="Smoking Behind the Supermarket with You")queryList.push("Yani Suu Futari");
+  for(const query of queryList){
+   for(let attempt=0;attempt<3&&!posterUrl;attempt++){
+    try{
+     const response=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=10");
+     if(response.status===429){await sleep(2500*(attempt+1));continue;}
+     if(!response.ok)throw new Error("Jikan HTTP "+response.status);
+     const payload=await response.json();
+     const normalize=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+     const results=payload.data||[];
+     const match=results.find(item=>normalize(item.title)===normalize(query)||normalize(item.title_english)===normalize(query)||normalize(item.title_japanese)===normalize(query));
+     const selected=match||results[0];
+     posterUrl=selected?.images?.jpg?.large_image_url||selected?.images?.jpg?.image_url||selected?.images?.webp?.large_image_url||"";
+    }catch(error){await sleep(1000);}
+   }
+   if(posterUrl)break;
   }
-  posterCache.set(title,url);
-  if(url&&placeholder.isConnected){
-   const img=new Image();img.loading="lazy";img.decoding="async";img.alt=title+" poster";img.src=url;
-   img.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(img)};
+  posterCache.set(title,posterUrl);
+  if(posterUrl&&placeholder.isConnected){
+   const img=document.createElement("img");
+   img.alt=title+" poster";img.loading="lazy";img.decoding="async";
+   img.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(img);};
+   img.onerror=()=>{img.remove();};
+   img.src=posterUrl;
   }
-  // Keep requests below Jikan's public API rate limit.
-  await new Promise(r=>setTimeout(r,450));
+  await sleep(1100);
  }
  posterWorkerRunning=false;
 }
