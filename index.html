@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="RBX ANIME — a personal anime, animation and movie collection.">
+<title>RBX ANIME — My Watchlist</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#111521;--panel2:#171d2b;--text:#f4f5fb;--muted:#929bb0;--line:#252d40;--accent:#a78bfa;--accent2:#67e8f9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090b12dc;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.top{max-width:1280px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:22px;font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}
+.tag{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+main{max-width:1280px;margin:auto;padding:34px 24px 70px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:18px 0 28px}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.05;margin:8px 0}.hero p{color:var(--muted);margin:10px 0 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:linear-gradient(145deg,#171d2b,#101521);border:1px solid var(--line);padding:13px 17px;border-radius:14px;min-width:104px}.stat b{display:block;font-size:23px}.stat small{color:var(--muted)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 20px}.search{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);outline:none}.search:focus{border-color:var(--accent)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer}.tab.active{background:#292044;border-color:#7158ba;color:white}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}.section-head h2{font-size:19px;margin:0}.count{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:17px}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-4px);border-color:#6652a5}
+.poster{height:220px;background:linear-gradient(135deg,#20283a,#161b29);position:relative;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster .placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:15px;color:#aab3c7;font-weight:700}
+.poster .kind{position:absolute;left:9px;top:9px;background:#080a11d9;border:1px solid #ffffff25;border-radius:7px;padding:4px 7px;font-size:10px;color:#e7e5ff}
+.info{padding:11px 12px 13px}.title{font-weight:700;font-size:13px;line-height:1.4;min-height:37px}.meta{color:var(--muted);font-size:11px;margin-top:6px}
+.empty{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:24px;font-size:12px}
+@media(max-width:600px){.top{padding:14px 16px}main{padding:24px 16px 50px}.hero{display:block}.stats{margin-top:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.poster{height:230px}.brand{font-size:19px}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div class="tag">MY COLLECTION · 2026</div></div></header>
+<main>
+<section class="hero"><div><div class="tag">Your watch universe</div><h1>Every story,<br><span style="color:var(--accent)">in one place.</span></h1><p>A personal collection of anime, animation and movies.</p></div>
+<div class="stats"><div class="stat"><b id="total">—</b><small>Watched</small></div><div class="stat"><b id="animeTotal">—</b><small>Anime</small></div><div class="stat"><b id="movieTotal">—</b><small>Movies</small></div></div></section>
+<div class="toolbar"><input id="search" class="search" type="search" placeholder="Search titles..." aria-label="Search titles"><div class="tabs" id="tabs">
+<button class="tab active" data-filter="all">All</button><button class="tab" data-filter="anime">Anime</button><button class="tab" data-filter="animeMovies">Anime Movies</button><button class="tab" data-filter="animation">Animation</button><button class="tab" data-filter="live">Live Action</button><button class="tab" data-filter="watch">To Watch</button><button class="tab" data-filter="discussed">Discussed</button>
+</div></div>
+<div id="content"></div>
+</main><footer>RBX ANIME · Built for your collection · Poster artwork provided by Jikan / MyAnimeList data</footer>
+<script>
+const groups = [
+ {key:"watchedAnime",label:"Watched Anime",type:"anime",status:"Watched"},
+ {key:"watchedAnimeMovies",label:"Anime Movies",type:"animeMovies",status:"Watched"},
+ {key:"watchedAnimation",label:"Western Animation",type:"animation",status:"Watched"},
+ {key:"watchedLiveAction",label:"Live-Action / CGI",type:"live",status:"Watched"},
+ {key:"animeToWatch",label:"Anime To Watch",type:"watch",status:"Plan to watch"},
+ {key:"animationToWatch",label:"Animation To Watch",type:"watch",status:"Plan to watch"},
+ {key:"liveActionToWatch",label:"Live-Action To Watch",type:"watch",status:"Plan to watch"},
+ {key:"animeDiscussed",label:"Anime Discussed",type:"discussed",status:"Discussed"}
+];
+let data={},filter="all";
+const content=document.getElementById("content"),search=document.getElementById("search");
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function itemsFor(g){return (data[g.key]||[]).map(title=>({title,group:g}));}
+function render(){
+ const q=search.value.trim().toLowerCase();content.innerHTML="";
+ let visible=0;
+ groups.forEach(g=>{
+  if(filter!=="all" && filter!==g.type)return;
+  let items=itemsFor(g).filter(x=>x.title.toLowerCase().includes(q));if(!items.length)return;visible+=items.length;
+  const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><span class="count">${items.length} titles</span></div><div class="grid"></div>`;
+  const grid=section.querySelector(".grid");
+  items.forEach(item=>{
+   const card=document.createElement("article");card.className="card";
+   const poster=document.createElement("div");poster.className="poster";
+   const ph=document.createElement("div");ph.className="placeholder";ph.textContent=item.title;poster.appendChild(ph);
+   const badge=document.createElement("span");badge.className="kind";badge.textContent=g.status;poster.appendChild(badge);
+   const info=document.createElement("div");info.className="info";info.innerHTML=`<div class="title">${esc(item.title)}</div><div class="meta">${g.label}</div>`;
+   card.append(poster,info);grid.appendChild(card);loadPoster(item.title,poster,ph);
+  });
+  content.appendChild(section);
+ });
+ if(!visible)content.innerHTML='<div class="empty">No titles found.</div>';
+}
+const posterCache=new Map();
+async function loadPoster(title,box,placeholder){
+ if(posterCache.has(title)){const url=posterCache.get(title);if(url)addImg(url);return;}
+ try{
+  const response=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(title)+"&limit=1");
+  if(!response.ok)throw new Error("Poster lookup unavailable");
+  const json=await response.json();const url=json.data?.[0]?.images?.jpg?.large_image_url||json.data?.[0]?.images?.jpg?.image_url||"";
+  posterCache.set(title,url);if(url)addImg(url);
+ }catch(e){posterCache.set(title,"");}
+ function addImg(url){if(!url)return;const img=new Image();img.loading="lazy";img.alt=title+" poster";img.src=url;img.onload=()=>{placeholder.replaceWith(img)};}
+}
+async function init(){
+ try{const r=await fetch("./data.json");data=await r.json();}
+ catch(e){content.innerHTML='<div class="empty">Could not load data.json. Make sure both files are in the repository root.</div>';return;}
+ const watched=(data.watchedAnime||[]).length+(data.watchedAnimeMovies||[]).length+(data.watchedAnimation||[]).length+(data.watchedLiveAction||[]).length;
+ document.getElementById("total").textContent=watched;
+ document.getElementById("animeTotal").textContent=(data.watchedAnime||[]).length;
+ document.getElementById("movieTotal").textContent=(data.watchedAnimeMovies||[]).length+(data.watchedAnimation||[]).length+(data.watchedLiveAction||[]).length;
+ render();
+}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();});
+search.addEventListener("input",render);init();
+</script></body></html>
