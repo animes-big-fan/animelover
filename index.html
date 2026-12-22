@@ -7,7 +7,15 @@
 <title>RBX ANIME — My Watchlist</title>
 <style>
 :root{color-scheme:dark;--bg:#090b12;--panel:#111521;--panel2:#171d2b;--text:#f4f5fb;--muted:#929bb0;--line:#252d40;--accent:#a78bfa;--accent2:#67e8f9}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6fb;--panel:#fff;--panel2:#edf0f7;--text:#171a27;--muted:#626b7e;--line:#dce1ec;--accent:#7050d8;--accent2:#087e9b}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 80% -10%,#e5ddff 0,transparent 38%),var(--bg)}
+:root[data-theme="light"] header{background:#f4f6fbdf}
+:root[data-theme="light"] .stat{background:linear-gradient(145deg,#fff,#f0f2f8)}
+:root[data-theme="light"] .tab.active{background:#e8e0ff;border-color:#a894e8;color:#34245f}
+:root[data-theme="light"] .poster{background:linear-gradient(135deg,#e5e9f2,#f5f6fa)}
+:root[data-theme="light"] .poster .kind{background:#ffffffeb;color:#25213a;border-color:#d8d9e4}
+:root[data-theme="light"] .placeholder{color:#626b7e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;transition:background-color .25s,color .25s}
 header{position:sticky;top:0;z-index:5;background:#090b12dc;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .top{max-width:1280px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-size:22px;font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}
@@ -18,17 +26,20 @@ main{max-width:1280px;margin:auto;padding:34px 24px 70px}
 .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 20px}.search{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);outline:none}.search:focus{border-color:var(--accent)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer}.tab.active{background:#292044;border-color:#7158ba;color:white}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}.section-head h2{font-size:19px;margin:0}.count{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:17px}
-.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-4px);border-color:#6652a5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:clamp(10px,1.5vw,17px)}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:cardIn .45s both}.card:hover{transform:translateY(-5px);border-color:#6652a5;box-shadow:0 12px 28px #00000018}\n@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}\n@keyframes fadeIn{from{opacity:0}to{opacity:1}}\nsection{animation:fadeIn .35s ease both}\nbutton,.search{transition:background-color .2s,border-color .2s,color .2s}
 .poster{height:220px;background:linear-gradient(135deg,#20283a,#161b29);position:relative;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster .placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:15px;color:#aab3c7;font-weight:700}
 .poster .kind{position:absolute;left:9px;top:9px;background:#080a11d9;border:1px solid #ffffff25;border-radius:7px;padding:4px 7px;font-size:10px;color:#e7e5ff}
 .info{padding:11px 12px 13px}.title{font-weight:700;font-size:13px;line-height:1.4;min-height:37px}.meta{color:var(--muted);font-size:11px;margin-top:6px}
 .empty{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
 footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:24px;font-size:12px}
-@media(max-width:600px){.top{padding:14px 16px}main{padding:24px 16px 50px}.hero{display:block}.stats{margin-top:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.poster{height:230px}.brand{font-size:19px}}
+@media(max-width:760px){.top{padding:14px 16px}main{padding:24px 16px 50px}.hero{display:block}.stats{margin-top:18px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.poster{height:auto;aspect-ratio:2/3}.brand{font-size:19px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.toolbar{gap:9px}.search{min-width:100%}.tabs{width:100%}.tab{flex:1 1 auto;padding:9px 10px;font-size:12px}.stat{flex:1;min-width:0}.poster{aspect-ratio:2/3}}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
-<header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div class="tag">MY COLLECTION · 2026</div></div></header>
+<header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">MY COLLECTION · 2026</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
 <section class="hero"><div><div class="tag">Your watch universe</div><h1>Every story,<br><span style="color:var(--accent)">in one place.</span></h1><p>A personal collection of anime, animation and movies.</p></div>
 <div class="stats"><div class="stat"><b id="total">—</b><small>Watched</small></div><div class="stat"><b id="animeTotal">—</b><small>Anime</small></div><div class="stat"><b id="movieTotal">—</b><small>Movies</small></div></div></section>
@@ -49,6 +60,11 @@ const groups = [
  {key:"animeDiscussed",label:"Anime Discussed",type:"discussed",status:"Discussed"}
 ];
 let data={},filter="all";
+const root=document.documentElement,themeButton=document.getElementById("themeToggle");
+function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}
+let savedTheme="dark";try{savedTheme=localStorage.getItem("rbx-theme")||"dark";}catch(e){}
+applyTheme(savedTheme);
+themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("rbx-theme",next);}catch(e){}});
 const content=document.getElementById("content"),search=document.getElementById("search");
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function itemsFor(g){return (data[g.key]||[]).map(title=>({title,group:g}));}
