@@ -361,6 +361,56 @@ main{background:#fff!important}
 .brand-home:hover{background:#f5f5f5;transform:translateY(-1px)}
 .brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
+
+/* RBX theme toggle: white by default, with a working dark mode */
+:root[data-theme="dark"]{
+ color-scheme:dark!important;
+ --bg:#090b12!important;--panel:#111521!important;--panel2:#171d2b!important;
+ --text:#f4f5fb!important;--muted:#929bb0!important;--line:#252d40!important;
+}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#090b12!important;color:#f4f5fb!important}
+html[data-theme="dark"] header,
+html[data-theme="dark"] footer,
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] #rbxChatPanel,
+html[data-theme="dark"] .rbx-chat-head,
+html[data-theme="dark"] .rbx-history-bar,
+html[data-theme="dark"] #rbxPickerDialog,
+html[data-theme="dark"] #rbxPickerResult{
+ background:#111521!important;color:#f4f5fb!important;border-color:#252d40!important;box-shadow:none!important;
+}
+html[data-theme="dark"] main{background:transparent!important;color:#f4f5fb!important}
+html[data-theme="dark"] .info,
+html[data-theme="dark"] .section-head,
+html[data-theme="dark"] .meta,
+html[data-theme="dark"] .title,
+html[data-theme="dark"] small,
+html[data-theme="dark"] p,
+html[data-theme="dark"] .tag{color:#f4f5fb!important}
+html[data-theme="dark"] button:not(#rbxChatSend):not(#rbxPickNow),
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .search,
+html[data-theme="dark"] #rbxPickerClose,
+html[data-theme="dark"] .copy-btn{
+ background:#171d2b!important;color:#f4f5fb!important;border-color:#252d40!important;
+}
+html[data-theme="dark"] .poster,
+html[data-theme="dark"] .poster .placeholder,
+html[data-theme="dark"] .rbx-msg.ai,
+html[data-theme="dark"] .rbx-msg.user{
+ background:#171d2b!important;color:#f4f5fb!important;border-color:#252d40!important;
+}
+html[data-theme="dark"] .poster .kind{background:#080a11d9!important;color:#e7e5ff!important;border-color:#ffffff25!important}
+html[data-theme="dark"] #rbxPickerShade{background:rgba(4,6,12,.94)!important}
+html[data-theme="dark"] #rbxJumpOverlay{background:rgba(4,6,12,.97)!important;color:#f4f5fb!important}
+html[data-theme="dark"] #rbxJumpOverlay .portal-label,
+html[data-theme="dark"] #rbxJumpOverlay small{color:#f4f5fb!important}
+html[data-theme="dark"] .brand-home:hover{background:#252d40!important}
+
 </style></head>
 <body class="animation-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>ANIMATION WORLD</span></div><div class="tag">Western animation universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
@@ -393,7 +443,8 @@ const groups = [
 ];
 let data={},filter="animation";
 const root=document.documentElement,themeButton=document.getElementById("themeToggle");
-function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}
+const themeMeta=document.querySelector('meta[name="theme-color"]');
+function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");if(themeMeta)themeMeta.content=theme==="dark"?"#090b12":"#ffffff";}
 let savedTheme="light";try{savedTheme=localStorage.getItem("rbx-theme")||"light";}catch(e){}
 applyTheme(savedTheme);
 themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("rbx-theme",next);}catch(e){}});
