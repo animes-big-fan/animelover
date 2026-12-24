@@ -525,7 +525,8 @@ html:not([data-theme="dark"]) body.animation-world #rbxJumpOverlay small{
 /* RBX World PDF export */
 .pdf-export-btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:12px 16px;font-family:inherit;font-size:13px;line-height:1.2;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 5px 14px #00000012}.pdf-export-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.pdf-export-btn:disabled{opacity:.6;cursor:wait;transform:none}@media(max-width:480px){.pdf-export-btn{width:100%}}
 
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head>
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js"></script></head>
 <body class="animation-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>ANIMATION WORLD</span></div><div class="tag">Western animation universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
@@ -558,7 +559,7 @@ const groups = [
 let data={},filter="animation";
 async function downloadWorldPdf(){
  const button=document.getElementById("downloadWorldPdf");
- if(!window.jspdf||!window.jspdf.jsPDF){alert("PDF library could not load. Check your internet connection and try again.");return;}
+ if(!window.jspdf||!window.jspdf.jsPDF||!window.QRCode||!window.QRCode.toDataURL){alert("PDF or QR library could not load. Check your internet connection and try again.");return;}
  if(!data||!groups){alert("Collection data is not ready yet. Try again in a moment.");return;}
  const original=button.textContent;button.disabled=true;button.textContent="Generating PDF…";
  try{
@@ -582,8 +583,8 @@ async function downloadWorldPdf(){
    if(!titles.length)continue;
    ensureSpace(11);
    doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(72,52,50);
-   doc.text(group.label,x,y);y+=5.5;
-   doc.setDrawColor(150,193,197);doc.setLineWidth(.35);doc.line(x,y-2,x+colW,y-2);
+   doc.text(group.label,x,y);y+=8;
+   doc.setDrawColor(150,193,197);doc.setLineWidth(.35);doc.line(x,y-2,x+colW,y-2);y+=2.5;
    for(let i=0;i<titles.length;i++){
     doc.setFont("helvetica","normal");doc.setFontSize(9);
     const lines=doc.splitTextToSize((i+1)+". "+String(titles[i]),colW-2);
@@ -596,10 +597,12 @@ async function downloadWorldPdf(){
   }
   if(!total){doc.setFontSize(10);doc.text("No titles have been added to this world yet.",14,35);}
   const pages=doc.getNumberOfPages();
+  const qrData=await QRCode.toDataURL("https://rabbi.qzz.io",{width:160,margin:1,errorCorrectionLevel:"M"});
   for(let p=1;p<=pages;p++){
    doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(115,105,100);
-   doc.text("Official Website: rabbi.qzz.io",pageW-14,pageH-7,{align:"right"});
-   doc.text("Page "+p+" of "+pages,14,pageH-7);
+   doc.text("Official Website: rabbi.qzz.io",pageW-27,pageH-8,{align:"right"});
+   doc.addImage(qrData,"PNG",pageW-24,pageH-17,10,10);
+   doc.text("Page "+p+" of "+pages,14,pageH-8);
   }
   doc.save("RBX-Animation-World.pdf");
  }catch(error){console.error("RBX PDF export failed:",error);alert("PDF could not be generated. Please try again.");}
