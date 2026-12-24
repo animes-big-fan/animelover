@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="RBX ANIME — a personal anime, animation and movie collection.">
+<title>Animation World — RBX</title>
+<style>
+:root{color-scheme:light;--bg:#f7f8fc;--panel:#fff;--panel2:#f0f2f8;--text:#171a27;--muted:#687086;--line:#e1e5ef;--accent:#7050d8;--accent2:#087e9b}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#090b12;--panel:#111521;--panel2:#171d2b;--text:#f4f5fb;--muted:#929bb0;--line:#252d40;--accent:#a78bfa;--accent2:#67e8f9}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 80% -10%,#29204b 0,transparent 35%),var(--bg)}
+:root[data-theme="dark"] header{background:#090b12dc}
+:root[data-theme="dark"] .stat{background:linear-gradient(145deg,#171d2b,#101521)}
+:root[data-theme="dark"] .tab.active{background:#292044;border-color:#7158ba;color:white}
+:root[data-theme="dark"] .poster{background:linear-gradient(135deg,#20283a,#161b29)}
+:root[data-theme="dark"] .poster .kind{background:#080a11d9;color:#e7e5ff;border-color:#ffffff25}
+:root[data-theme="dark"] .placeholder{color:#aab3c7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;transition:background-color .25s,color .25s}
+header{position:sticky;top:0;z-index:5;background:#090b12dc;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.top{max-width:1280px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:22px;font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}
+.tag{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+main{max-width:1280px;margin:auto;padding:34px 24px 70px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:18px 0 28px}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.05;margin:8px 0}.hero p{color:var(--muted);margin:10px 0 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:linear-gradient(145deg,#171d2b,#101521);border:1px solid var(--line);padding:13px 17px;border-radius:14px;min-width:104px}.stat b{display:block;font-size:23px}.stat small{color:var(--muted)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 20px}.search{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);outline:none}.search:focus{border-color:var(--accent)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer}.tab.active{background:#292044;border-color:#7158ba;color:white}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}.section-head h2{font-size:19px;margin:0}.count{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:clamp(10px,1.5vw,17px)}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:cardIn .45s both}.card:hover{transform:translateY(-5px);border-color:#6652a5;box-shadow:0 12px 28px #00000018}\n@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}\n@keyframes fadeIn{from{opacity:0}to{opacity:1}}\nsection{animation:fadeIn .35s ease both}\nbutton,.search{transition:background-color .2s,border-color .2s,color .2s}
+.poster{height:220px;background:linear-gradient(135deg,#20283a,#161b29);position:relative;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster .placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:15px;color:#aab3c7;font-weight:700}
+.poster .kind{position:absolute;left:9px;top:9px;background:#080a11d9;border:1px solid #ffffff25;border-radius:7px;padding:4px 7px;font-size:10px;color:#e7e5ff}
+.info{padding:11px 12px 13px}.title{font-weight:700;font-size:13px;line-height:1.4;min-height:37px;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:11px;margin-top:6px}
+.section-actions{display:flex;align-items:center;gap:9px}.copy-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer}.copy-btn:hover{border-color:var(--accent);color:var(--accent)}.copy-all{font-size:12px}.copy-note{min-height:15px;color:var(--muted);font-size:10px;margin-top:5px}
+.empty{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px;grid-column:1/-1}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:24px;font-size:12px}
+@media(max-width:760px){.top{padding:14px 16px}main{padding:24px 16px 50px}.hero{display:block}.stats{margin-top:18px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.poster{height:auto;aspect-ratio:2/3}.brand{font-size:19px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.toolbar{gap:9px}.search{min-width:100%}.tabs{width:100%}.tab{flex:1 1 auto;padding:9px 10px;font-size:12px}.stat{flex:1;min-width:0}.poster{aspect-ratio:2/3}}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* RBX AI chat */
+#rbxApiKeyRow{padding:10px 13px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#rbxApiKeyRow input,#rbxApiKeyRow select{width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:12px inherit;outline:none}
+#rbxApiKeyRow button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 10px;font-size:11px;cursor:pointer}
+#rbxApiKeyStatus{padding:0 13px 8px;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+
+#rbxChatOpen{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;padding:14px 19px;background:linear-gradient(135deg,#a78bfa,#67e8f9);color:#10121b;font-weight:850;box-shadow:0 8px 30px #0005;cursor:pointer}
+#rbxChatPanel{position:fixed;right:22px;bottom:84px;z-index:21;width:min(420px,calc(100vw - 28px));height:min(620px,calc(100vh - 115px));display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0008;overflow:hidden}
+#rbxChatPanel.open{display:flex}
+.rbx-chat-head{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.rbx-chat-head strong{font-size:15px}.rbx-chat-head small{display:block;color:var(--muted);font-size:11px}
+#rbxChatClose{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer}
+#rbxChatMessages{padding:15px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:11px}
+.rbx-msg{max-width:88%;padding:10px 12px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+.rbx-msg.user{align-self:flex-end;background:#57438d;color:#fff}.rbx-msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.rbx-chat-compose{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+#rbxChatInput{flex:1;min-width:0;resize:none;max-height:110px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);padding:11px;outline:none;font:inherit;font-size:13px}
+#rbxChatSend{border:0;border-radius:10px;padding:0 15px;background:var(--accent);color:#111;font-weight:800;cursor:pointer}
+#rbxChatSend:disabled{opacity:.5;cursor:wait}.rbx-chat-note{padding:0 13px 10px;color:var(--muted);font-size:10px}
+@media(max-width:480px){#rbxChatOpen{right:14px;bottom:14px}#rbxChatPanel{right:7px;bottom:72px;width:calc(100vw - 14px);height:calc(100vh - 90px)}}
+
+
+/* Browser-local chat history */
+.rbx-history-bar{display:flex;gap:7px;padding:9px 11px;border-bottom:1px solid var(--line);align-items:center}
+.rbx-history-bar button,.rbx-history-item button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:11px;cursor:pointer}
+.rbx-history-list{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0}
+.rbx-history-item{display:flex;align-items:center;gap:4px;max-width:190px;flex:0 0 auto;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--bg)}
+.rbx-history-item.active{border-color:var(--accent)}
+.rbx-history-item .rbx-chat-select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px;border:0;background:transparent;text-align:left}
+.rbx-history-item .rbx-chat-delete{padding:5px 7px;color:#ef9292}
+.rbx-history-empty{color:var(--muted);font-size:10px;white-space:nowrap;padding:6px}
+
+/* RBX AI visual refresh */
+#rbxChatOpen{
+ width:68px;height:68px;padding:0;display:grid;place-items:center;
+ border:1px solid rgba(255,255,255,.55);border-radius:50%;
+ color:#fff;font-size:29px;line-height:1;
+ background:radial-gradient(circle at 32% 25%,#fff 0 3%,#d8caff 4%,#a78bfa 25%,#6652c7 58%,#17152f 100%);
+ box-shadow:0 0 0 7px rgba(167,139,250,.10),0 8px 30px rgba(103,232,249,.22),0 0 35px rgba(167,139,250,.5);
+ isolation:isolate;overflow:visible;animation:rbxOrbFloat 3.2s ease-in-out infinite;
+}
+#rbxChatOpen::before{content:"";position:absolute;inset:-7px;border:1px solid rgba(167,139,250,.42);border-radius:50%;animation:rbxOrbPulse 2.4s ease-out infinite;z-index:-1}
+#rbxChatOpen::after{content:"";position:absolute;width:10px;height:10px;right:3px;top:5px;border-radius:50%;background:#67e8f9;box-shadow:0 0 13px #67e8f9;border:2px solid #111521}
+#rbxChatOpen span{filter:drop-shadow(0 2px 5px #27204e);transition:transform .25s}
+#rbxChatOpen:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 0 0 8px rgba(167,139,250,.13),0 12px 35px rgba(103,232,249,.3),0 0 45px rgba(167,139,250,.65)}
+#rbxChatOpen:hover span{transform:rotate(18deg) scale(1.12)}
+#rbxChatPanel{
+ display:flex;visibility:hidden;opacity:0;pointer-events:none;
+ transform:translateY(22px) scale(.94);transform-origin:bottom right;
+ background:linear-gradient(145deg,rgba(7,10,24,.91),rgba(12,13,30,.96)),url("https://images5.alphacoders.com/782/thumb-1920-782218.jpg") center/cover no-repeat;
+ border:1px solid rgba(190,173,255,.42);border-radius:23px;
+ box-shadow:0 25px 80px rgba(0,0,0,.65),0 0 35px rgba(132,104,237,.16);
+ transition:opacity .26s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility .26s;
+ backdrop-filter:blur(16px);
+}
+#rbxChatPanel.open{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+#rbxChatPanel.closing{opacity:0;transform:translateY(16px) scale(.96);pointer-events:none}
+.rbx-chat-head{background:linear-gradient(90deg,rgba(13,15,34,.94),rgba(29,22,56,.86));border-bottom:1px solid rgba(190,173,255,.2);padding:17px 18px}
+.rbx-chat-head strong{font-size:16px;letter-spacing:.3px;color:#fff}
+.rbx-chat-head small{color:#c5c1dc}
+#rbxChatClose{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.17);color:#fff;padding:7px 11px}
+.rbx-history-bar{background:rgba(9,11,27,.88);border-color:rgba(190,173,255,.17);gap:6px}
+.rbx-history-bar button,.rbx-history-item button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.15);color:#f4f1ff}
+.rbx-history-item{background:rgba(8,10,25,.78)}
+.rbx-history-item.active{border-color:#b9a3ff;box-shadow:0 0 0 1px rgba(185,163,255,.16)}
+#rbxApiKeyRow{background:rgba(8,10,25,.88);border-color:rgba(190,173,255,.17)}
+#rbxApiKeyRow input,#rbxApiKeyRow select{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.17);color:#fff}
+#rbxApiKeyRow select option{background:#17152d;color:#fff}
+#rbxApiKeyRow input::placeholder,#rbxChatInput::placeholder{color:#b7b1ca}
+#rbxApiKeyRow button{background:linear-gradient(135deg,#b49cff,#75dff0);border:0;color:#111326;font-weight:800}
+#rbxApiKeyStatus{background:rgba(8,10,25,.82);color:#d1cce3;padding-top:5px}
+#rbxChatMessages{background:linear-gradient(rgba(8,10,25,.55),rgba(8,10,25,.72));scrollbar-color:#7865b7 transparent}
+.rbx-msg.ai{background:rgba(20,22,45,.88);border:1px solid rgba(190,173,255,.22);color:#f5f2ff;backdrop-filter:blur(8px)}
+.rbx-msg.user{background:linear-gradient(135deg,#7657c7,#4c5eaa);border:1px solid rgba(255,255,255,.15);box-shadow:0 5px 15px rgba(0,0,0,.18)}
+.rbx-chat-compose{background:rgba(8,10,25,.94);border-color:rgba(190,173,255,.2);align-items:flex-end}
+#rbxChatInput{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#fff}
+#rbxChatInput:focus{border-color:#b49cff;box-shadow:0 0 0 3px rgba(180,156,255,.12)}
+#rbxChatSend{min-height:42px;min-width:66px;background:linear-gradient(135deg,#b49cff,#75dff0);box-shadow:0 4px 14px rgba(117,223,240,.15)}
+#rbxChatSend:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px)}
+.rbx-chat-note{background:rgba(8,10,25,.94);color:#aaa5c2;padding-top:5px}
+@keyframes rbxOrbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes rbxOrbPulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.28);opacity:0}}
+@media(max-width:480px){
+ #rbxChatOpen{width:60px;height:60px;right:16px;bottom:16px}
+ #rbxChatPanel{right:7px;bottom:84px;width:calc(100vw - 14px);height:min(720px,calc(100vh - 100px));border-radius:20px}
+ #rbxApiKeyRow{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){#rbxChatOpen,#rbxChatOpen::before{animation:none}#rbxChatPanel{transition:none}}
+\n
+/* Light-first RBX ANIME theme and motion system */
+body{
+ background:radial-gradient(ellipse at 82% -12%,rgba(193,177,255,.30),transparent 34%),radial-gradient(ellipse at 0% 28%,rgba(167,225,244,.20),transparent 30%),var(--bg);
+}
+header{background:rgba(250,251,255,.88);border-bottom-color:var(--line)}
+.top{min-height:72px}
+.brand{letter-spacing:2.4px}
+main{padding-top:42px}
+.hero{padding:clamp(22px,4vw,42px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(125deg,rgba(255,255,255,.96),rgba(246,244,255,.88));box-shadow:0 16px 48px rgba(35,39,65,.06);overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;width:250px;height:250px;right:-90px;top:-125px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.22),transparent 68%);pointer-events:none}
+.hero h1{letter-spacing:-1.7px}
+.stat{background:linear-gradient(145deg,#fff,#f3f4fa);box-shadow:0 8px 24px rgba(35,39,65,.045)}
+.search{box-shadow:0 4px 16px rgba(35,39,65,.035)}
+.tab{background:rgba(255,255,255,.88);color:var(--muted)}
+.tab:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.tab.active{background:linear-gradient(135deg,#eee9ff,#e4f7fb);border-color:#c5b8f0;color:#39296d;box-shadow:0 5px 15px rgba(112,80,216,.10)}
+.section-head{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.section-head h2{letter-spacing:-.25px}
+.card{background:var(--panel);border-radius:17px;box-shadow:0 5px 20px rgba(35,39,65,.045)}
+.card:hover{transform:translateY(-7px) scale(1.012);border-color:#b7a5ed;box-shadow:0 18px 38px rgba(55,42,105,.13)}
+.poster{background:linear-gradient(135deg,#e9eaf2,#f8f8fc)}
+.poster img{transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .35s}
+.card:hover .poster img{transform:scale(1.055);filter:saturate(1.08)}
+.poster .kind{background:rgba(255,255,255,.92);color:#32265d;border:1px solid rgba(75,58,130,.12);backdrop-filter:blur(8px)}
+.poster .placeholder{color:#69718a}
+.copy-btn{background:#f6f5fb}
+.copy-btn:hover{background:#eee9ff}
+.empty{background:rgba(255,255,255,.8)}
+footer{margin-top:24px;background:rgba(255,255,255,.45)}
+#rbxChatOpen{font-size:22px;font-weight:950;letter-spacing:1px;text-shadow:0 2px 6px rgba(26,19,66,.35)}
+#rbxChatOpen span{font-size:21px;font-weight:950;letter-spacing:1px}
+@keyframes rbxPageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.hero,.toolbar,.section-head,.grid,footer{animation:rbxPageEnter .55s ease both}
+.toolbar{animation-delay:.08s}
+.card{transform-origin:center bottom}
+.card:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 82% -12%,rgba(94,69,155,.25),transparent 35%),var(--bg)}
+:root[data-theme="dark"] header{background:rgba(9,11,18,.88)}
+:root[data-theme="dark"] .hero{background:linear-gradient(125deg,rgba(24,27,43,.98),rgba(18,20,34,.95));box-shadow:0 16px 48px rgba(0,0,0,.22)}
+:root[data-theme="dark"] .stat{background:linear-gradient(145deg,#171d2b,#101521)}
+:root[data-theme="dark"] .tab{background:var(--panel);color:var(--muted)}
+:root[data-theme="dark"] .tab.active{background:#292044;border-color:#7158ba;color:#fff}
+:root[data-theme="dark"] .poster{background:linear-gradient(135deg,#20283a,#161b29)}
+:root[data-theme="dark"] .poster .kind{background:#080a11d9;color:#e7e5ff;border-color:#ffffff25}
+:root[data-theme="dark"] .poster .placeholder{color:#aab3c7}
+:root[data-theme="dark"] .copy-btn{background:var(--panel2)}
+:root[data-theme="dark"] .empty{background:var(--panel)}
+:root[data-theme="dark"] footer{background:transparent}
+@media(max-width:760px){main{padding-top:24px}.hero{border-radius:20px;padding:22px}}
+@media(prefers-reduced-motion:reduce){.hero,.toolbar,.section-head,.grid,footer{animation:none}.card:hover{transform:none}.poster img{transition:none}}
+\n</style></head>
+<body>
+<header><div class="top"><div><div class="brand">RBX <span>ANIMATION WORLD</span></div><div class="tag">Western animation universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
+<main>
+<section class="hero"><div><div class="tag">Western animation universe</div><h1>Animation<br><span style="color:var(--accent)">World.</span></h1><p>Western animated films and franchises, kept separate from Japanese anime.</p><p style="margin-top:14px"><a href="./index.html" style="color:var(--accent);font-weight:800;text-decoration:none">← All Worlds</a></p></div>
+<div class="stats"><div class="stat"><b id="total">—</b><small>Watched</small></div><div class="stat"><b id="plannedTotal">—</b><small>To watch</small></div></div></section>
+<div class="toolbar"><input id="search" class="search" type="search" placeholder="Search this world..." aria-label="Search titles"></div>
+<div id="content"></div>
+</main>
+<button id="rbxChatOpen" type="button" aria-label="Open RBX AI chat" title="Chat with RBX AI"><span aria-hidden="true">AI</span></button>
+<aside id="rbxChatPanel" aria-label="RBX AI chat">
+ <div class="rbx-chat-head"><div><strong>RBX AI</strong><small>Chat history is saved in this browser</small></div><button id="rbxChatClose" type="button">Close</button></div>
+<div class="rbx-history-bar"><button id="rbxNewChat" type="button">+ New chat</button><div id="rbxChatList" class="rbx-history-list" aria-label="Saved chats"></div><button id="rbxDeleteAllChats" type="button" title="Delete all saved chats">Delete all</button></div>
+<div id="rbxApiKeyRow">
+<select id="rbxProvider" aria-label="API provider"><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="together">Together AI</option><option value="mistral">Mistral</option><option value="deepseek">DeepSeek</option><option value="gemini">Google Gemini</option><option value="custom">Custom / OpenAI-compatible</option></select>
+<input id="rbxModel" type="text" placeholder="Model ID (e.g. gpt-4.1-mini)" aria-label="Model ID">
+<input id="rbxEndpoint" type="url" placeholder="API base URL (auto-filled; editable)" aria-label="API endpoint" style="grid-column:1/-1">
+<input id="rbxApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste this provider's API key" aria-label="API key">
+<button id="rbxApiKeySave" type="button">Save settings</button>
+</div><div id="rbxApiKeyStatus">Choose a provider, enter its API key and model, then save. Settings are stored only in this browser tab.</div>
+ <div id="rbxChatMessages" aria-live="polite"><div class="rbx-msg ai">Hello! I'm RBX AI. Ask me about your anime collection or anything else.</div></div>
+ <div class="rbx-chat-compose"><textarea id="rbxChatInput" rows="1" placeholder="Write a message..." aria-label="Message"></textarea><button id="rbxChatSend" type="button">Send</button></div>
+ <div class="rbx-chat-note">Use an API key you control. Provider charges and limits apply. Keys are kept in this tab only; requests go directly to the provider.</div>
+</aside>
+<footer>RBX ANIME · Built for your collection · Poster artwork sourced from AniList / MyAnimeList data</footer>
+<script>
+const groups = [
+ {key:"watchedAnimation",label:"Watched Western Animation",category:"animation",status:"Watched"},
+ {key:"animationToWatch",label:"Western Animation To Watch",category:"animation",status:"Plan to watch"}
+];
+let data={},filter="animation";
+const root=document.documentElement,themeButton=document.getElementById("themeToggle");
+function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}
+let savedTheme="light";try{savedTheme=localStorage.getItem("rbx-theme")||"light";}catch(e){}
+applyTheme(savedTheme);
+themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("rbx-theme",next);}catch(e){}});
+const content=document.getElementById("content"),search=document.getElementById("search");
+async function copyText(value){
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);return true;}}catch(e){}
+ try{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();return ok;}catch(e){return false;}
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function itemsFor(g){return (data[g.key]||[]).map(title=>({title,group:g}));}
+function render(){
+ const q=search.value.trim().toLowerCase();content.innerHTML="";
+ let visible=0;
+ groups.forEach(g=>{
+  if(g.category!=="animation")return;
+  let items=itemsFor(g).filter(x=>x.title.toLowerCase().includes(q));if(!items.length)return;visible+=items.length;
+  const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><div class="section-actions"><span class="count">${items.length} titles</span><button class="copy-btn copy-all" type="button">Copy list</button></div></div><div class="grid"></div>`;
+  section.querySelector(".copy-all").addEventListener("click",async()=>{const ok=await copyText(items.map(x=>x.title).join("\n"));const button=section.querySelector(".copy-all");button.textContent=ok?"Copied!":"Copy failed";setTimeout(()=>{button.textContent="Copy list";},1500);});
+  const grid=section.querySelector(".grid");
+  content.appendChild(section);
+  items.forEach((item,index)=>{
+   const card=document.createElement("article");card.className="card";card.style.animationDelay=Math.min(index*35,350)+"ms";card.dataset.kind=g.key;
+   const poster=document.createElement("div");poster.className="poster";
+   const ph=document.createElement("div");ph.className="placeholder";ph.textContent=item.title;poster.appendChild(ph);
+   const badge=document.createElement("span");badge.className="kind";badge.textContent=g.status;poster.appendChild(badge);
+   const info=document.createElement("div");info.className="info";info.innerHTML=`<div class="title">${index+1}. ${esc(item.title)}</div><div class="meta">${g.label}</div><button class="copy-btn" type="button">Copy name</button><div class="copy-note" aria-live="polite"></div>`;
+   info.querySelector(".copy-btn").addEventListener("click",async()=>{const ok=await copyText(item.title);info.querySelector(".copy-note").textContent=ok?"Name copied":"Copy failed";});
+   card.append(poster,info);grid.appendChild(card);loadPoster(item.title,poster,ph);
+  });
+ });
+ if(!visible)content.innerHTML='<div class="empty">No titles found.</div>';
+}
+const posterCache=new Map(), posterQueue=[];
+let posterWorkerRunning=false;
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function posterSlug(title){return title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function showPoster(url,title,placeholder){
+ if(!placeholder.isConnected)return;
+ const img=document.createElement("img");img.alt=title+" poster";img.loading="lazy";img.decoding="async";
+ img.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(img);};
+ img.onerror=()=>{img.remove();};
+ img.src=url;
+}
+function loadPoster(title,box,placeholder){
+ const kind=box.closest(".card")?.dataset.kind||"";
+ if(!["watchedAnimation","animationToWatch"].includes(kind))return;
+ if(title==="Re:Zero"){
+  showPoster("https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21355-wRVUrGxpvIQQ.jpg",title,placeholder);
+  return;
+ }
+ const localUrl="./images/"+posterSlug(title)+".jpg";
+ const local=document.createElement("img");local.alt=title+" poster";local.loading="lazy";local.decoding="async";
+ local.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(local);};
+ local.onerror=()=>{local.remove();if(posterCache.has(title)){const cached=posterCache.get(title);if(cached)showPoster(cached,title,placeholder);return;}posterQueue.push({title,placeholder});runPosterQueue();};
+ local.src=localUrl;
+}
+const ANILIST_POSTER_QUERY=`query ($search: String) {
+ Media(search: $search, type: ANIME) {
+  title { romaji english native }
+  coverImage { extraLarge large }
+ }
+}`;
+async function requestAniListPoster(query){
+ const response=await fetch("https://graphql.anilist.co",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify({query:ANILIST_POSTER_QUERY,variables:{search:query}})
+ });
+ if(response.status===429){
+  const reset=Number(response.headers.get("X-RateLimit-Reset")||0);
+  const wait=reset>0?Math.max(5000,reset*1000-Date.now()):60000;
+  await sleep(wait);return "";
+ }
+ if(!response.ok)throw new Error("AniList HTTP "+response.status);
+ const payload=await response.json();
+ if(payload.errors?.length)throw new Error(payload.errors[0].message||"AniList API error");
+ const media=payload.data?.Media;if(!media)return "";
+ const titles=media.title||{};
+ const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(![titles.romaji,titles.english,titles.native].some(v=>v&&norm(v)===norm(query)))return "";
+ return media.coverImage?.extraLarge||media.coverImage?.large||"";
+}
+async function requestJikanPoster(query){
+ const response=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=10");
+ if(response.status===429){await sleep(5000);return "";}
+ if(!response.ok)throw new Error("Jikan HTTP "+response.status);
+ const payload=await response.json();
+ const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const results=payload.data||[];
+ const match=results.find(x=>[x.title,x.title_english,x.title_japanese].some(v=>norm(v)===norm(query)));
+ const selected=match||results[0];
+ return selected?.images?.jpg?.large_image_url||selected?.images?.jpg?.image_url||"";
+}
+async function runPosterQueue(){
+ if(posterWorkerRunning)return;
+ posterWorkerRunning=true;
+ while(posterQueue.length){
+  const {title,placeholder}=posterQueue.shift();
+  if(!placeholder.isConnected||posterCache.has(title))continue;
+  let posterUrl="";
+  const aliases={"Re:Zero":"Re:Zero kara Hajimeru Isekai Seikatsu","The Fragrant Flower Blooms with Dignity":"Kaoru Hana wa Rin to Saku","Smoking Behind the Supermarket with You":"Super no Ura de Yani Suu Futari","Solo Leaving":"Solo Leveling","Fool Night 2026":"Fool Night"};
+  const queries=[title];if(aliases[title])queries.push(aliases[title]);
+  for(const query of queries){
+   try{posterUrl=await requestAniListPoster(query);}catch(e){posterUrl="";}
+   if(posterUrl)break;
+   await sleep(2500);
+   try{posterUrl=await requestJikanPoster(query);}catch(e){posterUrl="";}
+   if(posterUrl)break;
+   await sleep(2500);
+  }
+  posterCache.set(title,posterUrl||null);
+  if(posterUrl)showPoster(posterUrl,title,placeholder);
+  await sleep(2500);
+ }
+ posterWorkerRunning=false;
+}
+async function init(){
+ try{const r=await fetch("./data.json?v="+Date.now(),{cache:"no-store"});data=await r.json();}
+ catch(e){content.innerHTML='<div class="empty">Could not load data.json. Make sure both files are in the repository root.</div>';return;}
+ const watched=(data.watchedAnimation||[]).length;
+ document.getElementById("total").textContent=watched;
+ document.getElementById("plannedTotal").textContent=(data.animationToWatch||[]).length;
+ render();
+}
+
+search.addEventListener("input",render);init();
+
+/* RBX AI — browser-local multiple chat history */
+(()=>{
+ const panel=document.getElementById("rbxChatPanel"),open=document.getElementById("rbxChatOpen");
+ const close=document.getElementById("rbxChatClose"),messagesEl=document.getElementById("rbxChatMessages");
+ const input=document.getElementById("rbxChatInput"),send=document.getElementById("rbxChatSend");
+ const providerEl=document.getElementById("rbxProvider"),modelEl=document.getElementById("rbxModel"),endpointEl=document.getElementById("rbxEndpoint");
+ const keyInput=document.getElementById("rbxApiKey"),keySave=document.getElementById("rbxApiKeySave"),keyStatus=document.getElementById("rbxApiKeyStatus");
+ const listEl=document.getElementById("rbxChatList"),newChatBtn=document.getElementById("rbxNewChat"),deleteAllBtn=document.getElementById("rbxDeleteAllChats");
+ if(!panel||!open)return;
+ const presets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4.1-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},deepseek:{url:"https://api.deepseek.com",model:"deepseek-flash"},gemini:{url:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-3.8-flash"},custom:{url:"",model:""}};
+ let saved={};try{saved=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
+ function applySettings(s){providerEl.value=s.provider||"openai";const p=presets[providerEl.value]||presets.custom;modelEl.value=s.model||p.model;endpointEl.value=s.endpoint||p.url;keyInput.value=s.key||"";}
+ applySettings(saved);
+ providerEl.addEventListener("change",()=>{const p=presets[providerEl.value]||presets.custom;endpointEl.value=p.url;modelEl.value=p.model;if(providerEl.value==="custom")keyStatus.textContent="Enter the provider's OpenAI-compatible base URL, model ID and API key.";});
+ keySave.addEventListener("click",()=>{const s={provider:providerEl.value,model:modelEl.value.trim(),endpoint:endpointEl.value.trim(),key:keyInput.value.trim()};if(!s.model||!s.endpoint||!s.key){keyStatus.textContent="Please enter the API endpoint, model ID and API key.";return;}try{sessionStorage.setItem("rbx-ai-settings",JSON.stringify(s));keyStatus.textContent="Settings saved for this browser tab.";}catch(e){keyStatus.textContent="Could not save settings in this browser session.";}});
+
+ const STORAGE_KEY="rbx-ai-chats-v2";
+ let chats=[],activeId=null,activeRequestController=null;
+ function makeId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
+ function saveChats(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));}catch(e){keyStatus.textContent="Browser storage is full or unavailable; chat history may not persist.";}}
+ try{
+  const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+  if(Array.isArray(parsed))chats=parsed.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages));
+  if(!chats.length){
+   const old=JSON.parse(localStorage.getItem("rbx-ai-history")||"[]");
+   if(Array.isArray(old)&&old.length){chats=[{id:makeId(),title:String(old.find(m=>m.role==="user")?.content||"Previous chat").slice(0,42),messages:old.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string"),updatedAt:Date.now()}];saveChats();}
+  }
+ }catch(e){chats=[];}
+ function activeChat(){return chats.find(c=>c.id===activeId)||null;}
+ function createChat(){
+  const chat={id:makeId(),title:"New chat",messages:[],updatedAt:Date.now()};
+  chats.unshift(chat);activeId=chat.id;saveChats();renderChatList();renderMessages();input.focus();
+ }
+ function renderChatList(){
+  listEl.innerHTML="";
+  if(!chats.length){const empty=document.createElement("span");empty.className="rbx-history-empty";empty.textContent="No saved chats yet";listEl.appendChild(empty);return;}
+  chats.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  chats.forEach(chat=>{
+   const item=document.createElement("div");item.className="rbx-history-item"+(chat.id===activeId?" active":"");
+   const select=document.createElement("button");select.type="button";select.className="rbx-chat-select";select.textContent=chat.title||"New chat";select.title=chat.title||"New chat";
+   select.addEventListener("click",()=>{activeId=chat.id;renderChatList();renderMessages();});
+   const del=document.createElement("button");del.type="button";del.className="rbx-chat-delete";del.textContent="×";del.title="Delete this chat";
+   del.addEventListener("click",()=>deleteChat(chat.id));
+   item.append(select,del);listEl.appendChild(item);
+  });
+ }
+ function renderMessages(){
+  messagesEl.innerHTML="";
+  const chat=activeChat();
+  if(!chat||!chat.messages.length){const welcome=document.createElement("div");welcome.className="rbx-msg ai";welcome.textContent="Hello! I'm RBX AI. Start a new conversation.";messagesEl.appendChild(welcome);}
+  else chat.messages.forEach(m=>{const n=document.createElement("div");n.className="rbx-msg "+(m.role==="user"?"user":"ai");n.textContent=m.content;messagesEl.appendChild(n);});
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+ }
+ function addMessage(role,text){
+  let chat=activeChat();if(!chat){createChat();chat=activeChat();}
+  chat.messages.push({role,content:text});
+  if(role==="user"&&chat.title==="New chat")chat.title=text.trim().replace(/\s+/g," ").slice(0,42)||( "New chat");
+  chat.updatedAt=Date.now();saveChats();renderChatList();renderMessages();
+ }
+ function deleteChat(id){
+  const chat=chats.find(c=>c.id===id);if(!chat)return;
+  if(!confirm('Delete chat "'+(chat.title||"New chat")+'"? This only deletes its saved copy in this browser.'))return;
+  chats=chats.filter(c=>c.id!==id);
+  if(activeId===id)activeId=chats[0]?.id||null;
+  saveChats();renderChatList();renderMessages();
+ }
+ newChatBtn.addEventListener("click",createChat);
+ deleteAllBtn.addEventListener("click",()=>{
+  if(!chats.length)return;
+  if(!confirm("Delete all saved chats from this browser? This cannot be undone."))return;
+  chats=[];activeId=null;saveChats();renderChatList();renderMessages();
+ });
+ renderChatList();activeId=chats[0]?.id||null;renderChatList();renderMessages();
+ open.addEventListener("click",()=>{panel.classList.remove("closing");panel.classList.add("open");input.focus();});
+ close.addEventListener("click",()=>{panel.classList.add("closing");setTimeout(()=>{panel.classList.remove("open","closing");},280);});
+ function chatUrl(base){let url=base.replace(/\/+$/,"");if(!/\/chat\/completions$/i.test(url))url+="/chat/completions";return url;}
+ async function sendMessage(){
+  if(activeRequestController){activeRequestController.abort();return;}
+  const message=input.value.trim();if(!message||send.disabled)return;
+  let s={};try{s=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
+  if(!s.key||!s.endpoint||!s.model){keyStatus.textContent="Choose a provider and enter its API endpoint, model ID and API key, then click Save settings.";keyInput.focus();return;}
+  if(!activeChat())createChat();
+  addMessage("user",message);input.value="";activeRequestController=new AbortController();const requestSignal=activeRequestController.signal;send.disabled=false;send.textContent="Stop";send.title="Stop generating";
+  const typing=document.createElement("div");typing.className="rbx-msg ai";typing.textContent="Thinking…";messagesEl.appendChild(typing);messagesEl.scrollTop=messagesEl.scrollHeight;
+  try{
+   const context="Website collection data: "+JSON.stringify(data||{});
+   const chat=activeChat();
+   const messages=[{role:"system",content:"You are RBX AI. Reply in the same language as the user (Bangla, Banglish or English). Be accurate and do not claim to modify the website. "+context},...chat.messages.slice(-20).map(m=>({role:m.role,content:m.content}))];
+   let response,payload,reply;
+   if(s.provider==="gemini"){
+    const geminiMessages=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+    const systemText=messages.find(m=>m.role==="system")?.content||"You are RBX AI.";
+    const base=s.endpoint.replace(/\/+$/,"").replace(/\/v1beta$/,"");
+    const url=base+"/v1beta/models/"+encodeURIComponent(s.model)+":generateContent?key="+encodeURIComponent(s.key);
+    response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:systemText}]},contents:geminiMessages,generationConfig:{temperature:0.7}}),signal:requestSignal});
+    payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error?.message||("Gemini API request failed ("+response.status+"). Check API key, model and quota."));
+    reply=(payload.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+   }else{
+    response=await fetch(chatUrl(s.endpoint),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.key},body:JSON.stringify({model:s.model,messages,temperature:0.7}),signal:requestSignal});
+    payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error((payload.error?.message||payload.message||("API request failed ("+response.status+")."))+" Check key, model, endpoint, credits and provider CORS support.");
+    reply=payload.choices?.[0]?.message?.content;
+   }
+   if(typeof reply!=="string"||!reply.trim())throw new Error("No text response returned. Check model availability and API response.");
+   typing.remove();addMessage("assistant",reply.trim());
+  }catch(e){if(e.name==="AbortError"){typing.textContent="Generation stopped.";}else{typing.textContent="Error: "+e.message;}}
+  finally{activeRequestController=null;send.disabled=false;send.textContent="Send";send.title="Send message";input.focus();}
+ }
+ send.addEventListener("click",sendMessage);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+})();
+</script></body></html>
