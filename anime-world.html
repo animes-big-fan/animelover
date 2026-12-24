@@ -203,6 +203,27 @@ main{animation:rbxContentRise .65s .04s cubic-bezier(.16,1,.3,1) both}
 .page-leaving main,.page-leaving header{animation:rbxPageOut .3s ease both}
 @media(prefers-reduced-motion:reduce){body,main{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}.world,.orb,.enter{transition:none!important}}
 
+
+/* RBX cinematic world-switch animation */
+#rbxJumpOverlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0;background:radial-gradient(circle at center,rgba(123,94,220,.24),rgba(7,9,22,.97) 58%,#05060d);backdrop-filter:blur(0);transition:opacity .18s ease}
+#rbxJumpOverlay.active{opacity:1;pointer-events:all;animation:rbxPortalBackdrop .72s ease both}
+#rbxJumpOverlay .portal-core{position:relative;width:min(58vw,310px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+#rbxJumpOverlay .portal-core:before,#rbxJumpOverlay .portal-core:after{content:"";position:absolute;inset:0;border:1px solid rgba(190,170,255,.75);border-radius:50%;box-shadow:0 0 30px rgba(157,128,255,.35),inset 0 0 35px rgba(157,128,255,.18)}
+#rbxJumpOverlay .portal-core:after{inset:13%;border-color:rgba(115,224,244,.7);box-shadow:0 0 30px rgba(115,224,244,.25);transform:rotateX(68deg);animation:rbxPortalSpin .9s linear infinite}
+#rbxJumpOverlay .portal-ring{position:absolute;inset:-18%;border:1px solid rgba(160,139,255,.35);border-radius:50%;transform:rotateX(68deg);animation:rbxPortalSpin 1.4s linear infinite}
+#rbxJumpOverlay .portal-ring.r2{inset:-34%;border-color:rgba(115,224,244,.24);animation-duration:2s;animation-direction:reverse}
+#rbxJumpOverlay .portal-label{position:relative;text-align:center;color:white;font:900 clamp(17px,3vw,27px)/1.2 Inter,system-ui,sans-serif;letter-spacing:3px;text-shadow:0 0 22px rgba(181,160,255,.9);animation:rbxLabelPulse .7s ease-in-out infinite alternate}
+#rbxJumpOverlay .portal-label small{display:block;margin-top:12px;font-size:9px;letter-spacing:5px;color:#c9c4e7}
+#rbxJumpOverlay .portal-flare{position:absolute;width:160%;height:2px;background:linear-gradient(90deg,transparent,#bbaaff,#78e9f5,transparent);filter:blur(2px);animation:rbxFlare .65s ease-in-out infinite alternate}
+@keyframes rbxPortalBackdrop{0%{backdrop-filter:blur(0);transform:scale(1.08)}100%{backdrop-filter:blur(8px);transform:scale(1)}}
+@keyframes rbxPortalSpin{to{transform:rotateX(68deg) rotate(360deg)}}
+@keyframes rbxLabelPulse{to{opacity:.65;letter-spacing:5px}}
+@keyframes rbxFlare{from{transform:rotate(35deg) scaleX(.4);opacity:.25}to{transform:rotate(-35deg) scaleX(1.1);opacity:.9}}
+.world{animation:rbxWorldCardIn .75s cubic-bezier(.16,1,.3,1) both}
+.world:nth-child(1){animation-delay:.08s}.world:nth-child(2){animation-delay:.2s}.world:nth-child(3){animation-delay:.32s}
+@keyframes rbxWorldCardIn{from{opacity:0;transform:translateY(35px) scale(.96);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#rbxJumpOverlay,#rbxJumpOverlay *{animation:none!important;transition:none!important}.world{animation:none!important}}
+
 </style></head>
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME WORLD</span></div><div class="tag">Japanese anime universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
@@ -478,21 +499,29 @@ search.addEventListener("input",render);init();
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
 })();
 </script>
+
 <script>
-/* Animated navigation between the three RBX worlds */
+/* Cinematic portal navigation between RBX worlds */
 (()=>{
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(reduce)return;
+ const overlay=document.createElement('div');overlay.id='rbxJumpOverlay';
+ overlay.innerHTML='<div class="portal-core"><div class="portal-ring"></div><div class="portal-ring r2"></div><div class="portal-flare"></div><div class="portal-label"><span id="rbxPortalName">NEW WORLD</span><small>ENTERING UNIVERSE</small></div></div>';
+ document.body.appendChild(overlay);
  document.addEventListener('click',event=>{
   const link=event.target.closest('a[href]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;
   const url=new URL(link.href,location.href);
   if(url.origin!==location.origin||!url.pathname.endsWith('.html')||url.pathname===location.pathname)return;
   event.preventDefault();
+  if(reduce){location.href=url.href;return;}
+  const name=url.pathname.split('/').pop().replace('.html','').replace(/-/g,' ').toUpperCase();
+  document.getElementById('rbxPortalName').textContent=name==='INDEX'?'RBX WORLDS':name;
+  overlay.classList.add('active');
   document.body.classList.add('page-leaving');
-  window.setTimeout(()=>{location.href=url.href;},290);
+  window.setTimeout(()=>{location.href=url.href;},720);
  });
 })();
 </script>
+
 
 </body></html>
