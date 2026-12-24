@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#DCEFC4"><meta name="referrer" content="no-referrer">
 <meta name="description" content="RBX ANIME — a personal anime, animation and movie collection.">
 <title>Human World — RBX</title>
 <style>
@@ -414,6 +414,75 @@ html[data-theme="dark"] #rbxJumpOverlay .portal-label,
 html[data-theme="dark"] #rbxJumpOverlay small{color:#f4f5fb!important}
 html[data-theme="dark"] .brand-home:hover{background:#252d40!important}
 
+
+/* HUMAN WORLD PALETTE — fresh leaf greens */
+:root:not([data-theme="dark"]){
+ color-scheme:light!important;
+ --bg:#DCEFC4!important;--panel:#93D486!important;--panel2:#64B37C!important;
+ --text:#457A4C!important;--muted:#457A4C!important;--line:#64B37C!important;
+ --accent:#457A4C!important;--accent2:#64B37C!important;
+}
+html:not([data-theme="dark"]),html:not([data-theme="dark"]) body.human-world{
+ background:#DCEFC4!important;color:#457A4C!important;
+}
+html:not([data-theme="dark"]) body.human-world header,
+html:not([data-theme="dark"]) body.human-world footer,
+html:not([data-theme="dark"]) body.human-world .hero,
+html:not([data-theme="dark"]) body.human-world .stat,
+html:not([data-theme="dark"]) body.human-world .card,
+html:not([data-theme="dark"]) body.human-world #rbxChatPanel,
+html:not([data-theme="dark"]) body.human-world .rbx-chat-head,
+html:not([data-theme="dark"]) body.human-world .rbx-history-bar,
+html:not([data-theme="dark"]) body.human-world #rbxPickerDialog,
+html:not([data-theme="dark"]) body.human-world #rbxPickerResult{
+ background:#DCEFC4!important;color:#457A4C!important;border-color:#64B37C!important;
+}
+html:not([data-theme="dark"]) body.human-world main{background:transparent!important;color:#457A4C!important}
+html:not([data-theme="dark"]) body.human-world h1,
+html:not([data-theme="dark"]) body.human-world h2,
+html:not([data-theme="dark"]) body.human-world h3,
+html:not([data-theme="dark"]) body.human-world .title,
+html:not([data-theme="dark"]) body.human-world .meta,
+html:not([data-theme="dark"]) body.human-world .tag,
+html:not([data-theme="dark"]) body.human-world p,
+html:not([data-theme="dark"]) body.human-world small{color:#457A4C!important}
+html:not([data-theme="dark"]) body.human-world .hero h1 span{color:#64B37C!important}
+html:not([data-theme="dark"]) body.human-world .section-head{border-color:#64B37C!important}
+html:not([data-theme="dark"]) body.human-world .poster,
+html:not([data-theme="dark"]) body.human-world .poster .placeholder{
+ background:#93D486!important;color:#457A4C!important;
+}
+html:not([data-theme="dark"]) body.human-world .poster .kind{
+ background:#457A4C!important;color:#DCEFC4!important;border-color:#64B37C!important;
+}
+html:not([data-theme="dark"]) body.human-world button:not(#rbxChatSend):not(#rbxPickNow),
+html:not([data-theme="dark"]) body.human-world input,
+html:not([data-theme="dark"]) body.human-world select,
+html:not([data-theme="dark"]) body.human-world textarea,
+html:not([data-theme="dark"]) body.human-world .search,
+html:not([data-theme="dark"]) body.human-world .copy-btn,
+html:not([data-theme="dark"]) body.human-world #rbxPickerClose{
+ background:#93D486!important;color:#457A4C!important;border-color:#64B37C!important;
+}
+html:not([data-theme="dark"]) body.human-world #rbxChatSend,
+html:not([data-theme="dark"]) body.human-world #rbxPickNow{
+ background:#457A4C!important;color:#DCEFC4!important;border-color:#457A4C!important;
+}
+html:not([data-theme="dark"]) body.human-world .rbx-msg.ai{
+ background:#DCEFC4!important;color:#457A4C!important;border-color:#64B37C!important;
+}
+html:not([data-theme="dark"]) body.human-world .rbx-msg.user{
+ background:#93D486!important;color:#457A4C!important;border-color:#64B37C!important;
+}
+html:not([data-theme="dark"]) body.human-world #rbxPickerShade{background:rgba(220,239,196,.95)!important}
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay{background:rgba(220,239,196,.98)!important;color:#457A4C!important}
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-label,
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay small{color:#457A4C!important;text-shadow:none!important}
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-core:before,
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-core:after{border-color:#64B37C!important}
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-flare{background:linear-gradient(90deg,transparent,#457A4C,#93D486,transparent)!important}
+html:not([data-theme="dark"]) body.human-world .brand-home:hover{background:#93D486!important}
+
 </style></head>
 <body class="human-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>HUMAN WORLD</span></div><div class="tag">Live-action universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
@@ -448,7 +517,7 @@ const groups = [
 let data={},filter="live";
 const root=document.documentElement,themeButton=document.getElementById("themeToggle");
 const themeMeta=document.querySelector('meta[name="theme-color"]');
-function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");if(themeMeta)themeMeta.content=theme==="dark"?"#090b12":"#ffffff";}
+function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");if(themeMeta)themeMeta.content=theme==="dark"?"#090b12":"#DCEFC4";}
 let savedTheme="light";try{savedTheme=localStorage.getItem("rbx-theme")||"light";}catch(e){}
 applyTheme(savedTheme);
 themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("rbx-theme",next);}catch(e){}});
