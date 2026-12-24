@@ -43,29 +43,28 @@ main{animation:rbxContentRise .65s .04s cubic-bezier(.16,1,.3,1) both}
 .world{animation:rbxWorldCardIn .75s cubic-bezier(.16,1,.3,1) both}
 .world:nth-child(1){animation-delay:.08s}.world:nth-child(2){animation-delay:.2s}.world:nth-child(3){animation-delay:.32s}
 @keyframes rbxWorldCardIn{from{opacity:0;transform:translateY(35px) scale(.96);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@media(prefers-reduced-motion:reduce){#rbxJumpOverlay,#rbxJumpOverlay *{animation:none!important;transition:none!important}.world{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#rbxJumpOverlay.active{animation:rbxPortalBackdrop .9s ease both}#rbxJumpOverlay .portal-ring{animation:rbxPortalSpin 1.4s linear infinite}#rbxJumpOverlay .portal-ring.r2{animation-duration:2s;animation-direction:reverse}#rbxJumpOverlay .portal-flare{animation:rbxFlare .65s ease-in-out infinite alternate}#rbxJumpOverlay .portal-label{animation:rbxLabelPulse .7s ease-in-out infinite alternate}.world{animation:none!important}}
 
 </style></head><body><header><div class="top"><div><div class="brand">RBX <span>WORLDS</span></div><div class="tag">Three separate universes</div></div><div class="tag">Personal collection</div></div></header><main><section class="hero"><div class="tag">Choose your universe</div><h1>Three worlds.<br><span style="color:var(--accent)">No mixing.</span></h1><p>Each world has its own collection, watchlist and identity.</p></section><section class="worlds"><a class="world" href="./anime-world.html"><div class="orb">A</div><h2>ANIME WORLD</h2><p>Japanese anime series, anime movies, and anime watchlists.</p><span class="enter">Enter Anime World →</span></a><a class="world" href="./animation-world.html"><div class="orb">W</div><h2>ANIMATION WORLD</h2><p>Western animated movies and franchises, separate from anime.</p><span class="enter">Enter Animation World →</span></a><a class="world" href="./human-world.html"><div class="orb">H</div><h2>HUMAN WORLD</h2><p>Live-action movies and series, in their own universe.</p><span class="enter">Enter Human World →</span></a></section></main><footer>RBX WORLDS · Anime · Animation · Human</footer>
 
 <script>
 /* Cinematic portal navigation between RBX worlds */
 (()=>{
- const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const overlay=document.createElement('div');overlay.id='rbxJumpOverlay';
  overlay.innerHTML='<div class="portal-core"><div class="portal-ring"></div><div class="portal-ring r2"></div><div class="portal-flare"></div><div class="portal-label"><span id="rbxPortalName">NEW WORLD</span><small>ENTERING UNIVERSE</small></div></div>';
  document.body.appendChild(overlay);
  document.addEventListener('click',event=>{
-  const link=event.target.closest('a[href]');
+  const target=event.target instanceof Element?event.target:null;
+  const link=target&&target.closest('a[href]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;
   const url=new URL(link.href,location.href);
   if(url.origin!==location.origin||!url.pathname.endsWith('.html')||url.pathname===location.pathname)return;
   event.preventDefault();
-  if(reduce){location.href=url.href;return;}
   const name=url.pathname.split('/').pop().replace('.html','').replace(/-/g,' ').toUpperCase();
   document.getElementById('rbxPortalName').textContent=name==='INDEX'?'RBX WORLDS':name;
   overlay.classList.add('active');
   document.body.classList.add('page-leaving');
-  window.setTimeout(()=>{location.href=url.href;},720);
+  window.setTimeout(()=>{location.href=url.href;},900);
  });
 })();
 </script>
