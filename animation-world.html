@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b12">
+<meta name="theme-color" content="#090b12"><meta name="referrer" content="no-referrer">
 <meta name="description" content="RBX ANIME — a personal anime, animation and movie collection.">
 <title>Animation World — RBX</title>
 <style>
@@ -282,8 +282,13 @@ function render(){
    const poster=document.createElement("div");poster.className="poster";
    const ph=document.createElement("div");ph.className="placeholder";ph.textContent=item.title;poster.appendChild(ph);
    const badge=document.createElement("span");badge.className="kind";badge.textContent=g.status;poster.appendChild(badge);
-   const info=document.createElement("div");info.className="info";info.innerHTML=`<div class="title">${index+1}. ${esc(item.title)}</div><div class="meta">${g.label}</div><button class="copy-btn" type="button">Copy name</button><div class="copy-note" aria-live="polite"></div>`;
-   info.querySelector(".copy-btn").addEventListener("click",async()=>{const ok=await copyText(item.title);info.querySelector(".copy-note").textContent=ok?"Name copied":"Copy failed";});
+   const info=document.createElement("div");info.className="info";
+   const titleEl=document.createElement("div");titleEl.className="title";titleEl.textContent=(index+1)+". "+item.title;
+   const metaEl=document.createElement("div");metaEl.className="meta";metaEl.textContent=g.label;
+   const copyBtn=document.createElement("button");copyBtn.className="copy-btn";copyBtn.type="button";copyBtn.textContent="Copy name";
+   const copyNote=document.createElement("div");copyNote.className="copy-note";copyNote.setAttribute("aria-live","polite");
+   copyBtn.addEventListener("click",async()=>{const ok=await copyText(item.title);copyNote.textContent=ok?"Name copied":"Copy failed";});
+   info.append(titleEl,metaEl,copyBtn,copyNote);
    card.append(poster,info);grid.appendChild(card);loadPoster(item.title,poster,ph);
   });
  });
@@ -398,12 +403,12 @@ search.addEventListener("input",render);init();
  function applySettings(s){providerEl.value=s.provider||"openai";const p=presets[providerEl.value]||presets.custom;modelEl.value=s.model||p.model;endpointEl.value=s.endpoint||p.url;keyInput.value=s.key||"";}
  applySettings(saved);
  providerEl.addEventListener("change",()=>{const p=presets[providerEl.value]||presets.custom;endpointEl.value=p.url;modelEl.value=p.model;if(providerEl.value==="custom")keyStatus.textContent="Enter the provider's OpenAI-compatible base URL, model ID and API key.";});
- keySave.addEventListener("click",()=>{const s={provider:providerEl.value,model:modelEl.value.trim(),endpoint:endpointEl.value.trim(),key:keyInput.value.trim()};if(!s.model||!s.endpoint||!s.key){keyStatus.textContent="Please enter the API endpoint, model ID and API key.";return;}try{sessionStorage.setItem("rbx-ai-settings",JSON.stringify(s));keyStatus.textContent="Settings saved for this browser tab.";}catch(e){keyStatus.textContent="Could not save settings in this browser session.";}});
+ keySave.addEventListener("click",()=>{const s={provider:providerEl.value,model:modelEl.value.trim(),endpoint:endpointEl.value.trim(),key:keyInput.value.trim()};if(!s.model||!s.endpoint||!s.key){keyStatus.textContent="Please enter the API endpoint, model ID and API key.";return;}let endpointUrl;try{endpointUrl=new URL(s.endpoint);}catch(e){keyStatus.textContent="Enter a valid HTTPS API endpoint.";return;}if(endpointUrl.protocol!=="https:"||endpointUrl.username||endpointUrl.password){keyStatus.textContent="For safety, use an HTTPS endpoint without embedded username or password. Only use a provider you trust; your API key is sent to this endpoint.";return;}try{sessionStorage.setItem("rbx-ai-settings",JSON.stringify(s));keyStatus.textContent="Saved for this tab. Your API key is sent directly to the selected provider; use only a trusted endpoint.";}catch(e){keyStatus.textContent="Could not save settings in this browser session.";}});
 
  const STORAGE_KEY="rbx-ai-chats-v2";
  let chats=[],activeId=null,activeRequestController=null;
  function makeId(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
- function saveChats(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));}catch(e){keyStatus.textContent="Browser storage is full or unavailable; chat history may not persist.";}}
+ function saveChats(){try{chats=chats.slice(0,12);chats.forEach(c=>{if(!Array.isArray(c.messages))c.messages=[];c.messages=c.messages.slice(-60).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map(m=>({role:m.role,content:m.content.slice(0,6000)}));c.title=String(c.title||"New chat").slice(0,80);});localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));}catch(e){keyStatus.textContent="Browser storage is full or unavailable; chat history may not persist.";}}
  try{
   const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
   if(Array.isArray(parsed))chats=parsed.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages));
@@ -462,16 +467,16 @@ search.addEventListener("input",render);init();
  function chatUrl(base){let url=base.replace(/\/+$/,"");if(!/\/chat\/completions$/i.test(url))url+="/chat/completions";return url;}
  async function sendMessage(){
   if(activeRequestController){activeRequestController.abort();return;}
-  const message=input.value.trim();if(!message||send.disabled)return;
+  const message=input.value.trim();if(!message||send.disabled)return;if(message.length>4000){keyStatus.textContent="Message is too long. Limit each message to 4,000 characters.";return;}
   let s={};try{s=JSON.parse(sessionStorage.getItem("rbx-ai-settings")||"{}");}catch(e){}
   if(!s.key||!s.endpoint||!s.model){keyStatus.textContent="Choose a provider and enter its API endpoint, model ID and API key, then click Save settings.";keyInput.focus();return;}
   if(!activeChat())createChat();
-  addMessage("user",message);input.value="";activeRequestController=new AbortController();const requestSignal=activeRequestController.signal;send.disabled=false;send.textContent="Stop";send.title="Stop generating";
+  addMessage("user",message);input.value="";activeRequestController=new AbortController();const requestSignal=activeRequestController.signal;const requestTimeout=window.setTimeout(()=>{if(activeRequestController)activeRequestController.abort();},45000);send.disabled=false;send.textContent="Stop";send.title="Stop generating";
   const typing=document.createElement("div");typing.className="rbx-msg ai";typing.textContent="Thinking…";messagesEl.appendChild(typing);messagesEl.scrollTop=messagesEl.scrollHeight;
   try{
    const context="Website collection data: "+JSON.stringify(data||{});
    const chat=activeChat();
-   const messages=[{role:"system",content:"You are RBX AI. Reply in the same language as the user (Bangla, Banglish or English). Be accurate and do not claim to modify the website. "+context},...chat.messages.slice(-20).map(m=>({role:m.role,content:m.content}))];
+   const messages=[{role:"system",content:"You are RBX AI. Reply in the same language as the user (Bangla, Banglish or English). Be accurate and do not claim to modify the website. "+context.slice(0,12000)},...chat.messages.slice(-20).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map(m=>({role:m.role,content:m.content.slice(0,4000)}))];
    let response,payload,reply;
    if(s.provider==="gemini"){
     const geminiMessages=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
@@ -491,7 +496,7 @@ search.addEventListener("input",render);init();
    if(typeof reply!=="string"||!reply.trim())throw new Error("No text response returned. Check model availability and API response.");
    typing.remove();addMessage("assistant",reply.trim());
   }catch(e){if(e.name==="AbortError"){typing.textContent="Generation stopped.";}else{typing.textContent="Error: "+e.message;}}
-  finally{activeRequestController=null;send.disabled=false;send.textContent="Send";send.title="Send message";input.focus();}
+  finally{window.clearTimeout(requestTimeout);activeRequestController=null;send.disabled=false;send.textContent="Send";send.title="Send message";input.focus();}
  }
  send.addEventListener("click",sendMessage);
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
