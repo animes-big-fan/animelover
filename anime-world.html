@@ -290,6 +290,57 @@ body.anime-world{--accent:#8b5cf6;--accent2:#22d3ee;background:radial-gradient(e
 .anime-world .kind{background:#261644;color:#e9ddff;border-color:#8b5cf655}
 .anime-world .tab.active,.anime-world #rbxPickNow{background:linear-gradient(120deg,#7c3aed,#0891b2);border-color:transparent}
 
+
+/* RBX WHITE EDITION — clean white surfaces across the entire world */
+:root,:root[data-theme="dark"]{
+ color-scheme:light!important;
+ --bg:#fff!important;--panel:#fff!important;--panel2:#fff!important;
+ --text:#171717!important;--muted:#666!important;--line:#e8e8e8!important;
+ --accent:#7656d6!important;--accent2:#7656d6!important;
+}
+html,body,body::before,body::after{background:#fff!important;color:#171717!important}
+body{background:#fff!important}
+header,footer{background:#fff!important;color:#171717!important;border-color:#ededed!important;box-shadow:none!important}
+main{background:#fff!important}
+.hero,.stat,.card,.empty,.search,.tab,.copy-btn,
+#rbxChatPanel,#rbxApiKeyRow,#rbxApiKeyStatus,#rbxChatMessages,
+.rbx-chat-head,.rbx-history-bar,.rbx-history-item,.rbx-chat-compose,
+.rbx-chat-note,#rbxChatInput,#rbxChatClose,#rbxApiKeyRow input,
+#rbxApiKeyRow select,#rbxApiKeyRow button{
+ background:#fff!important;color:#171717!important;
+ border-color:#e8e8e8!important;box-shadow:none!important;
+}
+.hero{background:#fff!important}
+.hero p,.stat small,.meta,.count,.tag,.rbx-chat-head small,.rbx-chat-note,
+#rbxApiKeyStatus,.copy-note{color:#666!important}
+.tab.active{background:#f1edff!important;color:#7656d6!important;border-color:#7656d6!important}
+.tab:hover,.copy-btn:hover{background:#f1edff!important;color:#7656d6!important}
+.poster{background:#f7f7f7!important}
+.poster .kind{background:#fff!important;color:#222!important;border:1px solid #e8e8e8!important}
+.poster .placeholder{color:#777!important}
+.rbx-msg.ai{background:#f7f7f7!important;color:#222!important;border-color:#e8e8e8!important}
+.rbx-msg.user{background:#f1edff!important;color:#222!important;border-color:#e8e8e8!important}
+#rbxChatSend{background:#7656d6!important;color:#fff!important}
+#rbxChatOpen{background:#fff!important;color:#7656d6!important;border:1px solid #e5e5e5!important;box-shadow:0 5px 22px #00000012!important}
+#rbxChatOpen::after{background:#7656d6!important;box-shadow:none!important;border-color:#fff!important}
+#rbxPickerOpen{background:#fff!important;color:#7656d6!important;border:1px solid #e5e5e5!important;box-shadow:0 5px 22px #00000012!important}
+#rbxPickerShade{background:rgba(255,255,255,.92)!important}
+#rbxPickerDialog{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8!important;box-shadow:0 20px 70px #00000012!important}
+#rbxPickerResult{background:#fff!important;color:#171717!important;border-color:#e8e8e8!important}
+#rbxPickNow{background:#7656d6!important;color:#fff!important}
+#rbxPickerClose{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8!important}
+#rbxJumpOverlay{background:rgba(255,255,255,.97)!important;color:#171717!important}
+#rbxJumpOverlay .portal-label,#rbxJumpOverlay small{color:#171717!important}
+.world{background:#fff!important;border-color:#e8e8e8!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Anime: refined gallery layout */ body.anime-world .hero{border-radius:28px;border:1px solid #eee;background:linear-gradient(120deg,#fff,#faf8ff)!important}
+ body.anime-world .card{border-radius:20px;border:1px solid #ededed;overflow:hidden}
+ body.anime-world .poster{border-bottom:1px solid #f0f0f0}
+ body.anime-world .info{padding:14px}
+ body.anime-world .title{font-size:13px;letter-spacing:-.1px}
+ body.anime-world .section-head h2{font-weight:850}
+ body.anime-world .tab.active{border-radius:999px}
+ 
 </style></head>
 <body class="anime-world">
 <header><div class="top"><div><div class="brand">RBX <span>ANIME WORLD</span></div><div class="tag">Japanese anime universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
