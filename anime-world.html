@@ -545,7 +545,7 @@ async function downloadWorldPdf(){
   alert("PDF tools could not be loaded from the available CDNs. Check your connection, disable any content blocker for this site, then reload the page.");
   button.disabled=false;button.textContent="Download World PDF";return;
  }
- const original=button.textContent;button.disabled=true;button.textContent="Generating PDF…";
+ button.textContent="Generating PDF…";
  try{
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
   const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();
