@@ -466,6 +466,12 @@ html:not([data-theme="dark"]) body.anime-world #rbxJumpOverlay .portal-core:afte
 html:not([data-theme="dark"]) body.anime-world #rbxJumpOverlay .portal-flare{background:linear-gradient(90deg,transparent,#2196F3,#90CAF9,transparent)!important}
 html:not([data-theme="dark"]) body.anime-world .brand-home:hover{background:#90CAF9!important}
 
+
+/* Contrast refinement: keep sky-blue accents, use deep navy for text */
+:root:not([data-theme="dark"]){--text:#0D47A1!important;--muted:#0D47A1!important}
+html:not([data-theme="dark"]) body.anime-world a:not(.brand-home){color:#0D47A1!important}
+html:not([data-theme="dark"]) body.anime-world .hero h1 span{color:#0D47A1!important}
+
 </style></head>
 <body class="anime-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>ANIME WORLD</span></div><div class="tag">Japanese anime universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
