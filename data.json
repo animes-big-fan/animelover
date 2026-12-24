@@ -40,7 +40,11 @@
     "Erased",
     "Buddy Daddies",
     "Catch Me at the Ballpark!",
-    "Mashle: Magic and Muscles"
+    "Mashle: Magic and Muscles",
+    "Lord of Mysteries",
+    "Fire Force",
+    "The Apothecary Diaries",
+    "Days with My Stepsister"
   ],
   "watchedAnimeMovies": [
     "A Silent Voice",
@@ -48,9 +52,6 @@
     "Suzume"
   ],
   "animeToWatch": [
-    "Lord of Mysteries",
-    "Fire Force",
-    "The Apothecary Diaries",
     "Vinland Saga",
     "86 Eighty-Six",
     "Hyouka",
@@ -62,9 +63,11 @@
     "Scum of the Brave",
     "Witch Hat Atelier",
     "Liar Game",
-    "A Whisker Away",
     "Hunter × Hunter",
     "Kaguya-sama: Love Is War"
+  ],
+  "animeMoviesToWatch": [
+    "A Whisker Away"
   ],
   "animeDiscussed": [
     "The Angel Next Door Spoils Me Rotten",
@@ -83,10 +86,12 @@
     "The Angry Birds Movie 3",
     "Spider-Man: Beyond the Spider-Verse"
   ],
-  "watchedLiveAction": [
+  "watchedLiveActionMovies": [
     "Sonic the Hedgehog",
     "Sonic the Hedgehog 2",
-    "Sonic the Hedgehog 3",
+    "Sonic the Hedgehog 3"
+  ],
+  "watchedLiveActionSeries": [
     "The Mentalist",
     "Squid Game",
     "Mr. Robot"
