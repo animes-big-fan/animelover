@@ -306,6 +306,58 @@ body.human-world{--accent:#d6a45d;--accent2:#b96f4a;background:radial-gradient(e
 .human-world footer{color:#a8957e;border-color:rgba(214,164,93,.2)}
 @media(max-width:560px){.human-world .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
 
+
+/* RBX WHITE EDITION — clean white surfaces across the entire world */
+:root,:root[data-theme="dark"]{
+ color-scheme:light!important;
+ --bg:#fff!important;--panel:#fff!important;--panel2:#fff!important;
+ --text:#171717!important;--muted:#666!important;--line:#e8e8e8!important;
+ --accent:#b17a32!important;--accent2:#b17a32!important;
+}
+html,body,body::before,body::after{background:#fff!important;color:#171717!important}
+body{background:#fff!important}
+header,footer{background:#fff!important;color:#171717!important;border-color:#ededed!important;box-shadow:none!important}
+main{background:#fff!important}
+.hero,.stat,.card,.empty,.search,.tab,.copy-btn,
+#rbxChatPanel,#rbxApiKeyRow,#rbxApiKeyStatus,#rbxChatMessages,
+.rbx-chat-head,.rbx-history-bar,.rbx-history-item,.rbx-chat-compose,
+.rbx-chat-note,#rbxChatInput,#rbxChatClose,#rbxApiKeyRow input,
+#rbxApiKeyRow select,#rbxApiKeyRow button{
+ background:#fff!important;color:#171717!important;
+ border-color:#e8e8e8!important;box-shadow:none!important;
+}
+.hero{background:#fff!important}
+.hero p,.stat small,.meta,.count,.tag,.rbx-chat-head small,.rbx-chat-note,
+#rbxApiKeyStatus,.copy-note{color:#666!important}
+.tab.active{background:#fbf4e9!important;color:#b17a32!important;border-color:#b17a32!important}
+.tab:hover,.copy-btn:hover{background:#fbf4e9!important;color:#b17a32!important}
+.poster{background:#f7f7f7!important}
+.poster .kind{background:#fff!important;color:#222!important;border:1px solid #e8e8e8!important}
+.poster .placeholder{color:#777!important}
+.rbx-msg.ai{background:#f7f7f7!important;color:#222!important;border-color:#e8e8e8!important}
+.rbx-msg.user{background:#fbf4e9!important;color:#222!important;border-color:#e8e8e8!important}
+#rbxChatSend{background:#b17a32!important;color:#fff!important}
+#rbxChatOpen{background:#fff!important;color:#b17a32!important;border:1px solid #e5e5e5!important;box-shadow:0 5px 22px #00000012!important}
+#rbxChatOpen::after{background:#b17a32!important;box-shadow:none!important;border-color:#fff!important}
+#rbxPickerOpen{background:#fff!important;color:#b17a32!important;border:1px solid #e5e5e5!important;box-shadow:0 5px 22px #00000012!important}
+#rbxPickerShade{background:rgba(255,255,255,.92)!important}
+#rbxPickerDialog{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8!important;box-shadow:0 20px 70px #00000012!important}
+#rbxPickerResult{background:#fff!important;color:#171717!important;border-color:#e8e8e8!important}
+#rbxPickNow{background:#b17a32!important;color:#fff!important}
+#rbxPickerClose{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8!important}
+#rbxJumpOverlay{background:rgba(255,255,255,.97)!important;color:#171717!important}
+#rbxJumpOverlay .portal-label,#rbxJumpOverlay small{color:#171717!important}
+.world{background:#fff!important;border-color:#e8e8e8!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Human: minimal cinema catalogue */ body.human-world .hero{border-radius:4px;border:0;border-bottom:1px solid #e8e8e8;padding-left:0;padding-right:0}
+ body.human-world .card{border-radius:5px;border:1px solid #ededed;box-shadow:none}
+ body.human-world .poster{height:245px}
+ body.human-world .info{padding:15px}
+ body.human-world .title{font-size:14px;font-weight:750}
+ body.human-world .section-head{border-bottom:1px solid #e8e8e8;padding-bottom:13px}
+ body.human-world .tab.active{border-radius:4px}
+ body.human-world .stat{border-radius:5px;border-top:2px solid #b17a32}
+ 
 </style></head>
 <body class="human-world">
 <header><div class="top"><div><div class="brand">RBX <span>HUMAN WORLD</span></div><div class="tag">Live-action universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
