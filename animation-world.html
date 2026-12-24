@@ -521,13 +521,17 @@ html:not([data-theme="dark"]) body.animation-world #rbxJumpOverlay small{
  color:#514C3F!important;
 }
 
-</style></head>
+
+/* RBX World PDF export */
+.pdf-export-btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:12px 16px;font:700 13px/1.2 inherit;cursor:pointer;white-space:nowrap;box-shadow:0 5px 14px #00000012}.pdf-export-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.pdf-export-btn:disabled{opacity:.6;cursor:wait;transform:none}@media(max-width:480px){.pdf-export-btn{width:100%}}
+
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head>
 <body class="animation-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>ANIMATION WORLD</span></div><div class="tag">Western animation universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
 <section class="hero"><div><div class="tag">Western animation universe</div><h1>Animation<br><span style="color:var(--accent)">World.</span></h1><p>Western animated films and franchises, kept separate from Japanese anime.</p><p style="margin-top:14px"><a href="./index.html" style="color:var(--accent);font-weight:800;text-decoration:none">← All Worlds</a></p></div>
 <div class="stats"><div class="stat"><b id="total">—</b><small>Watched</small></div><div class="stat"><b id="plannedTotal">—</b><small>To watch</small></div></div></section>
-<div class="toolbar"><input id="search" class="search" type="search" placeholder="Search this world..." aria-label="Search titles"></div>
+<div class="toolbar"><input id="search" class="search" type="search" placeholder="Search this world..." aria-label="Search titles"><button id="downloadWorldPdf" class="pdf-export-btn" type="button" onclick="downloadWorldPdf()">Download World PDF</button></div>
 <div id="content"></div>
 </main>
 <button id="rbxChatOpen" type="button" aria-label="Open RBX AI chat" title="Chat with RBX AI"><span aria-hidden="true">AI</span></button>
@@ -552,6 +556,56 @@ const groups = [
  {key:"animationToWatch",label:"Western Animation To Watch",category:"animation",status:"Plan to watch"}
 ];
 let data={},filter="animation";
+async function downloadWorldPdf(){
+ const button=document.getElementById("downloadWorldPdf");
+ if(!window.jspdf||!window.jspdf.jsPDF){alert("PDF library could not load. Check your internet connection and try again.");return;}
+ if(!data||!groups){alert("Collection data is not ready yet. Try again in a moment.");return;}
+ const original=button.textContent;button.disabled=true;button.textContent="Generating PDF…";
+ try{
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();
+  const left=14,right=pageW/2+3,colW=pageW/2-21,bottom=276;
+  let page=1,col=0,x=left,y=17;
+  doc.setProperties({title:"RBX ANIMATION WORLD",subject:"RBX World collection",author:"RBX Worlds",creator:"RBX Worlds"});
+  doc.setFont("helvetica","bold");doc.setFontSize(17);doc.setTextColor(72,52,50);
+  doc.text("RBX ANIMATION WORLD",14,y);y+=7;
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(105,90,85);
+  doc.text("Generated from the official RBX collection · "+new Date().toLocaleDateString(),14,y);y+=9;
+  function nextColumn(){
+   if(col===0){col=1;x=right;y=17;}
+   else{doc.addPage();page++;col=0;x=left;y=17;}
+  }
+  function ensureSpace(height){if(y+height>bottom)nextColumn();}
+  let total=0;
+  for(const group of groups){
+   const titles=Array.isArray(data[group.key])?data[group.key]:[];
+   if(!titles.length)continue;
+   ensureSpace(11);
+   doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(72,52,50);
+   doc.text(group.label,x,y);y+=5.5;
+   doc.setDrawColor(150,193,197);doc.setLineWidth(.35);doc.line(x,y-2,x+colW,y-2);
+   for(let i=0;i<titles.length;i++){
+    doc.setFont("helvetica","normal");doc.setFontSize(9);
+    const lines=doc.splitTextToSize((i+1)+". "+String(titles[i]),colW-2);
+    const rowH=lines.length*4.4+2;
+    ensureSpace(rowH);
+    doc.setTextColor(45,45,45);doc.text(lines,x,y);
+    y+=rowH;total++;
+   }
+   y+=3;
+  }
+  if(!total){doc.setFontSize(10);doc.text("No titles have been added to this world yet.",14,35);}
+  const pages=doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){
+   doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(115,105,100);
+   doc.text("Official Website: rabbi.qzz.io",pageW-14,pageH-7,{align:"right"});
+   doc.text("Page "+p+" of "+pages,14,pageH-7);
+  }
+  doc.save("RBX-Animation-World.pdf");
+ }catch(error){console.error("RBX PDF export failed:",error);alert("PDF could not be generated. Please try again.");}
+ finally{button.disabled=false;button.textContent=original;}
+}
+
 const root=document.documentElement,themeButton=document.getElementById("themeToggle");
 const themeMeta=document.querySelector('meta[name="theme-color"]');
 function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");if(themeMeta)themeMeta.content=theme==="dark"?"#090b12":"#F5E9E7";}
