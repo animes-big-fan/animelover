@@ -276,7 +276,7 @@ function render(){
   if(g.category!=="anime")return;
   let items=itemsFor(g).filter(x=>x.title.toLowerCase().includes(q));if(!items.length)return;visible+=items.length;
   const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><div class="section-actions"><span class="count">${items.length} titles</span><button class="copy-btn copy-all" type="button">Copy list</button></div></div><div class="grid"></div>`;
-  section.querySelector(".copy-all").addEventListener("click",async()=>{const ok=await copyText(items.map(x=>x.title).join("\n"));const button=section.querySelector(".copy-all");button.textContent=ok?"Copied!":"Copy failed";setTimeout(()=>{button.textContent="Copy list";},1500);});
+  section.querySelector(".copy-all").addEventListener("click",async()=>{const ok=await copyText(items.map((x,i)=>`${i+1}. ${x.title}`).join("\n"));const button=section.querySelector(".copy-all");button.textContent=ok?"Copied!":"Copy failed";setTimeout(()=>{button.textContent="Copy list";},1500);});
   const grid=section.querySelector(".grid");
   content.appendChild(section);
   items.forEach((item,index)=>{
