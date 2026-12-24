@@ -87,7 +87,7 @@ footer{border-top-color:var(--line);font-size:11px;letter-spacing:1.3px}
 (()=>{
  const overlay=document.createElement('div');overlay.id='rbxJumpOverlay';
  overlay.innerHTML='<div class="portal-core"><div class="portal-ring"></div><div class="portal-ring r2"></div><div class="portal-flare"></div><div class="portal-label"><span id="rbxPortalName">NEW WORLD</span><small>ENTERING UNIVERSE</small></div></div>';
- document.body.appendChild(overlay);
+ document.body.appendChild(overlay);\n window.addEventListener('pageshow',()=>{overlay.classList.remove('active');document.body.classList.remove('page-leaving');});
  document.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;
   const link=target&&target.closest('a[href]');
