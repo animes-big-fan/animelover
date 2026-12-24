@@ -483,6 +483,47 @@ html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-core:afte
 html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-flare{background:linear-gradient(90deg,transparent,#457A4C,#93D486,transparent)!important}
 html:not([data-theme="dark"]) body.human-world .brand-home:hover{background:#93D486!important}
 
+
+/* Contrast refinement: deep leaf text over soft green surfaces */
+:root:not([data-theme="dark"]){--text:#315638!important;--muted:#315638!important}
+html:not([data-theme="dark"]) body.human-world,
+html:not([data-theme="dark"]) body.human-world h1,
+html:not([data-theme="dark"]) body.human-world h2,
+html:not([data-theme="dark"]) body.human-world h3,
+html:not([data-theme="dark"]) body.human-world .title,
+html:not([data-theme="dark"]) body.human-world .meta,
+html:not([data-theme="dark"]) body.human-world .tag,
+html:not([data-theme="dark"]) body.human-world p,
+html:not([data-theme="dark"]) body.human-world small,
+html:not([data-theme="dark"]) body.human-world .hero h1 span,
+html:not([data-theme="dark"]) body.human-world a:not(.brand-home){
+ color:#315638!important;
+}
+html:not([data-theme="dark"]) body.human-world button:not(#rbxChatSend):not(#rbxPickNow),
+html:not([data-theme="dark"]) body.human-world input,
+html:not([data-theme="dark"]) body.human-world select,
+html:not([data-theme="dark"]) body.human-world textarea,
+html:not([data-theme="dark"]) body.human-world .search,
+html:not([data-theme="dark"]) body.human-world .copy-btn,
+html:not([data-theme="dark"]) body.human-world #rbxPickerClose,
+html:not([data-theme="dark"]) body.human-world .poster .placeholder{
+ color:#315638!important;
+}
+html:not([data-theme="dark"]) body.human-world .poster .kind,
+html:not([data-theme="dark"]) body.human-world #rbxChatSend,
+html:not([data-theme="dark"]) body.human-world #rbxPickNow{
+ background:#315638!important;color:#DCEFC4!important;border-color:#315638!important;
+}
+html:not([data-theme="dark"]) body.human-world .rbx-msg.ai,
+html:not([data-theme="dark"]) body.human-world .rbx-msg.user,
+html:not([data-theme="dark"]) body.human-world #rbxPickerDialog,
+html:not([data-theme="dark"]) body.human-world #rbxPickerResult,
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay,
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay .portal-label,
+html:not([data-theme="dark"]) body.human-world #rbxJumpOverlay small{
+ color:#315638!important;
+}
+
 </style></head>
 <body class="human-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>HUMAN WORLD</span></div><div class="tag">Live-action universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
