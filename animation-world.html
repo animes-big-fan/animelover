@@ -303,6 +303,58 @@ body.animation-world{--accent:#0f9f91;--accent2:#e6a23c;background:radial-gradie
 .animation-world #rbxChatOpen{background:linear-gradient(135deg,#5eead4,#facc15);color:#073b3a}
 @media(max-width:560px){.animation-world .grid{grid-template-columns:1fr}.animation-world .card{grid-template-columns:100px minmax(0,1fr)}}
 
+
+/* RBX WHITE EDITION — clean white surfaces across the entire world */
+:root,:root[data-theme="dark"]{
+ color-scheme:light!important;
+ --bg:#fff!important;--panel:#fff!important;--panel2:#fff!important;
+ --text:#171717!important;--muted:#666!important;--line:#e8e8e8!important;
+ --accent:#168b79!important;--accent2:#168b79!important;
+}
+html,body,body::before,body::after{background:#fff!important;color:#171717!important}
+body{background:#fff!important}
+header,footer{background:#fff!important;color:#171717!important;border-color:#ededed!important;box-shadow:none!important}
+main{background:#fff!important}
+.hero,.stat,.card,.empty,.search,.tab,.copy-btn,
+#rbxChatPanel,#rbxApiKeyRow,#rbxApiKeyStatus,#rbxChatMessages,
+.rbx-chat-head,.rbx-history-bar,.rbx-history-item,.rbx-chat-compose,
+.rbx-chat-note,#rbxChatInput,#rbxChatClose,#rbxApiKeyRow input,
+#rbxApiKeyRow select,#rbxApiKeyRow button{
+ background:#fff!important;color:#171717!important;
+ border-color:#e8e8e8!important;box-shadow:none!important;
+}
+.hero{background:#fff!important}
+.hero p,.stat small,.meta,.count,.tag,.rbx-chat-head small,.rbx-chat-note,
+#rbxApiKeyStatus,.copy-note{color:#666!important}
+.tab.active{background:#eaf8f4!important;color:#168b79!important;border-color:#168b79!important}
+.tab:hover,.copy-btn:hover{background:#eaf8f4!important;color:#168b79!important}
+.poster{background:#f7f7f7!important}
+.poster .kind{background:#fff!important;color:#222!important;border:1px solid #e8e8e8!important}
+.poster .placeholder{color:#777!important}
+.rbx-msg.ai{background:#f7f7f7!important;color:#222!important;border-color:#e8e8e8!important}
+.rbx-msg.user{background:#eaf8f4!important;color:#222!important;border-color:#e8e8e8!important}
+#rbxChatSend{background:#168b79!important;color:#fff!important}
+#rbxChatOpen{background:#fff!important;color:#168b79!important;border:1px solid #e5e5e5!important;box-shadow:0 5px 22px #00000012!important}
+#rbxChatOpen::after{background:#168b79!important;box-shadow:none!important;border-color:#fff!important}
+#rbxPickerOpen{background:#fff!important;color:#168b79!important;border:1px solid #e5e5e5!important;box-shadow:0 5px 22px #00000012!important}
+#rbxPickerShade{background:rgba(255,255,255,.92)!important}
+#rbxPickerDialog{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8!important;box-shadow:0 20px 70px #00000012!important}
+#rbxPickerResult{background:#fff!important;color:#171717!important;border-color:#e8e8e8!important}
+#rbxPickNow{background:#168b79!important;color:#fff!important}
+#rbxPickerClose{background:#fff!important;color:#171717!important;border:1px solid #e8e8e8!important}
+#rbxJumpOverlay{background:rgba(255,255,255,.97)!important;color:#171717!important}
+#rbxJumpOverlay .portal-label,#rbxJumpOverlay small{color:#171717!important}
+.world{background:#fff!important;border-color:#e8e8e8!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Animation: bright editorial horizontal cards */ body.animation-world .hero{border-radius:8px;border-left:4px solid #168b79!important}
+ body.animation-world .card{display:flex;align-items:stretch;border-radius:12px;min-height:132px}
+ body.animation-world .poster{width:104px;height:132px;flex:0 0 104px;border-right:1px solid #eee}
+ body.animation-world .info{display:flex;flex-direction:column;justify-content:center;padding:14px;min-width:0}
+ body.animation-world .title{font-size:14px;min-height:0}
+ body.animation-world .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:13px}
+ body.animation-world .tab.active{border-radius:6px}
+ @media(max-width:480px){body.animation-world .grid{grid-template-columns:1fr}body.animation-world .poster{width:92px;flex-basis:92px;height:124px}}
+ 
 </style></head>
 <body class="animation-world">
 <header><div class="top"><div><div class="brand">RBX <span>ANIMATION WORLD</span></div><div class="tag">Western animation universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
