@@ -276,8 +276,38 @@ footer{margin-top:25px}
 @media(max-width:760px){.hero{border-radius:18px}.toolbar{top:65px}.grid{gap:11px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.card,.poster img{transition:none!important}}
 
+
+/* HUMAN WORLD — premium cinema / warm dark editorial layout */
+body.human-world{--accent:#d6a45d;--accent2:#b96f4a;background:radial-gradient(ellipse at 80% -5%,rgba(180,112,65,.20),transparent 38%),linear-gradient(180deg,#171411 0%,#0c0d10 48%,var(--bg) 100%);color:#f5eee5}
+.human-world header{background:rgba(18,16,14,.94);backdrop-filter:blur(18px);border-bottom:1px solid rgba(214,164,93,.28)}
+.human-world .brand,.human-world .tag{color:#f5eee5}
+.human-world .brand span{color:#d6a45d}
+.human-world .hero{align-items:center;border:1px solid rgba(214,164,93,.26);border-radius:8px;background:linear-gradient(110deg,rgba(78,48,28,.65),rgba(20,19,18,.96)),var(--panel);box-shadow:0 24px 65px rgba(0,0,0,.3)}
+.human-world .hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(42px,6vw,72px);letter-spacing:-.04em}
+.human-world .hero p{color:#c7b9a8}
+.human-world .hero a{color:#e0b875!important}
+.human-world .stat{background:linear-gradient(145deg,#30241a,#171411);border:1px solid rgba(214,164,93,.26);color:#fff3e2;border-radius:7px}
+.human-world .stat small,.human-world .meta,.human-world .count{color:#b9a58f}
+.human-world .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.human-world .card{border-radius:7px;border:1px solid rgba(214,164,93,.23);background:linear-gradient(160deg,#211c17,#111214);box-shadow:0 12px 32px rgba(0,0,0,.24)}
+.human-world .card:hover{border-color:#d6a45d;box-shadow:0 18px 38px rgba(0,0,0,.38)}
+.human-world .poster{height:auto;aspect-ratio:2/3;background:linear-gradient(145deg,#493524,#161311)}
+.human-world .poster .placeholder{color:#d6c1a5}
+.human-world .kind{background:#3b2818;color:#f6d8a6;border:1px solid #d6a45d66}
+.human-world .title{font-family:Georgia,serif;font-size:15px;color:#fff2df}
+.human-world .copy-btn{background:#30251b;color:#f3d7ac;border-color:#735332}
+.human-world .section-head{border-bottom:1px solid rgba(214,164,93,.28)}
+.human-world .section-head h2{font-family:Georgia,serif;font-size:23px;font-weight:500;color:#f4dfc4}
+.human-world .search{background:#1a1714;border-color:#59432e;color:#f5eee5}
+.human-world .search::placeholder{color:#a8957e}
+.human-world .tab{background:#1a1714;border-color:#59432e;color:#d7c4aa}
+.human-world .tab.active,.human-world #rbxPickNow{background:linear-gradient(120deg,#b77938,#e0b875);color:#21170e;border-color:#d6a45d}
+.human-world #rbxChatOpen{background:radial-gradient(circle at 30% 20%,#f9e2bd,#d6a45d 48%,#77431f);color:#24170d}
+.human-world footer{color:#a8957e;border-color:rgba(214,164,93,.2)}
+@media(max-width:560px){.human-world .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+
 </style></head>
-<body>
+<body class="human-world">
 <header><div class="top"><div><div class="brand">RBX <span>HUMAN WORLD</span></div><div class="tag">Live-action universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
 <section class="hero"><div><div class="tag">Live-action universe</div><h1>Human<br><span style="color:var(--accent)">World.</span></h1><p>Live-action movies and series with their own independent collection.</p><p style="margin-top:14px"><a href="./index.html" style="color:var(--accent);font-weight:800;text-decoration:none">← All Worlds</a></p></div>
