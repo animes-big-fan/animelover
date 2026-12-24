@@ -224,6 +224,24 @@ main{animation:rbxContentRise .65s .04s cubic-bezier(.16,1,.3,1) both}
 @keyframes rbxWorldCardIn{from{opacity:0;transform:translateY(35px) scale(.96);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){#rbxJumpOverlay.active{animation:rbxPortalBackdrop .9s ease both}#rbxJumpOverlay .portal-ring{animation:rbxPortalSpin 1.4s linear infinite}#rbxJumpOverlay .portal-ring.r2{animation-duration:2s;animation-direction:reverse}#rbxJumpOverlay .portal-flare{animation:rbxFlare .65s ease-in-out infinite alternate}#rbxJumpOverlay .portal-label{animation:rbxLabelPulse .7s ease-in-out infinite alternate}.world{animation:none!important}}
 
+
+/* World-specific random title picker */
+#rbxPickerOpen{position:fixed;right:22px;bottom:22px;z-index:30;border:1px solid var(--accent);background:linear-gradient(135deg,var(--accent),#403080);color:#fff;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 12px 32px #0004;cursor:pointer}
+#rbxPickerShade{position:fixed;inset:0;z-index:10000;background:#050610c9;backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
+#rbxPickerShade.open{display:grid;animation:rbxPickerFade .22s ease both}
+#rbxPickerDialog{width:min(460px,100%);padding:25px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 24px 80px #0008;animation:rbxPickerPop .3s cubic-bezier(.16,1,.3,1) both}
+#rbxPickerDialog h2{margin:0 0 7px;font-size:23px}
+#rbxPickerDialog p{color:var(--muted);margin:0 0 18px;font-size:13px}
+#rbxPickerResult{min-height:90px;display:grid;place-items:center;padding:18px;margin:15px 0;border:1px dashed var(--accent);border-radius:15px;font-size:clamp(19px,4vw,27px);font-weight:900;overflow-wrap:anywhere}
+.rbx-picker-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.rbx-picker-actions button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700}
+.rbx-picker-actions #rbxPickNow{background:var(--accent);border-color:var(--accent);color:#fff}
+@keyframes rbxPickerFade{from{opacity:0}to{opacity:1}}
+@keyframes rbxPickerPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#rbxPickerShade.open #rbxPickerDialog{animation-duration:.3s!important}}
+@media(max-width:480px){#rbxPickerOpen{right:14px;bottom:14px;padding:11px 14px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#rbxJumpOverlay .portal-ring,#rbxJumpOverlay .portal-flare,#rbxJumpOverlay .portal-label,#rbxJumpOverlay .portal-core:after{animation-duration:1s!important;animation-iteration-count:infinite!important}#rbxJumpOverlay{transition-duration:.2s!important}}
+
 </style></head>
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME WORLD</span></div><div class="tag">Japanese anime universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
@@ -528,4 +546,26 @@ search.addEventListener("input",render);init();
 </script>
 
 
-</body></html>
+<script>
+(()=> {
+ const button=document.createElement('button');
+ button.id='rbxPickerOpen';button.type='button';button.textContent='✦ Random Name Picker';
+ button.setAttribute('aria-label','Open random name picker for this world');
+ const shade=document.createElement('div');shade.id='rbxPickerShade';shade.setAttribute('role','dialog');shade.setAttribute('aria-modal','true');shade.setAttribute('aria-labelledby','rbxPickerTitle');
+ shade.innerHTML='<div id="rbxPickerDialog"><h2 id="rbxPickerTitle">Random Name Picker</h2><p id="rbxPickerScope">Pick a random title from this world only.</p><div id="rbxPickerResult" aria-live="polite">Ready when you are</div><div class="rbx-picker-actions"><button id="rbxPickNow" type="button">Pick a name</button><button id="rbxPickerClose" type="button">Close</button></div></div>';
+ document.body.append(button,shade);
+ const close=()=>shade.classList.remove('open');
+ button.addEventListener('click',()=>{shade.classList.add('open');});
+ shade.addEventListener('click',e=>{if(e.target===shade)close();});
+ shade.querySelector('#rbxPickerClose').addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ shade.querySelector('#rbxPickNow').addEventListener('click',()=>{
+  const pool=groups.flatMap(group=>(data[group.key]||[]).map(title=>({title,group:group.label})));
+  const result=shade.querySelector('#rbxPickerResult');
+  if(!pool.length){result.textContent='No titles loaded yet. Try again in a moment.';return;}
+  const chosen=pool[Math.floor(Math.random()*pool.length)];
+  result.textContent=chosen.title;
+  shade.querySelector('#rbxPickerScope').textContent='Selected from '+chosen.group+' · '+pool.length+' titles in this world';
+ });
+})();
+</script></body></html>
