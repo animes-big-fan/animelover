@@ -35,12 +35,18 @@
     "Dandadan",
     "Shikimori's Not Just a Cutie",
     "The Dangers in My Heart",
-    "Kubo Won't Let Me Be Invisible"
+    "Kubo Won't Let Me Be Invisible",
+    "Classroom of the Elite",
+    "Erased",
+    "Buddy Daddies",
+    "Catch Me at the Ballpark!",
+    "Mashle: Magic and Muscles"
   ],
   "watchedAnimeMovies": [
     "A Silent Voice",
     "I Want to Eat Your Pancreas",
-    "Suzume"
+    "Suzume",
+    "A Whisker Away"
   ],
   "animeToWatch": [
     "Lord of Mysteries",
@@ -53,7 +59,13 @@
     "Frieren: Beyond Journey's End",
     "Tsuki ga Kirei",
     "The Ice Guy and His Cool Female Colleague",
-    "Just Because!"
+    "Just Because!",
+    "Scum of the Brave",
+    "Witch Hat Atelier",
+    "Liar Game",
+    "A Whisker Away",
+    "Hunter × Hunter",
+    "Kaguya-sama: Love Is War"
   ],
   "animeDiscussed": [
     "The Angel Next Door Spoils Me Rotten",
@@ -65,7 +77,8 @@
     "The Angry Birds Movie",
     "The Angry Birds Movie 2",
     "Spider-Man: Into the Spider-Verse",
-    "Spider-Man: Across the Spider-Verse"
+    "Spider-Man: Across the Spider-Verse",
+    "Despicable Me"
   ],
   "animationToWatch": [
     "The Angry Birds Movie 3",
@@ -78,5 +91,8 @@
   ],
   "liveActionToWatch": [
     "Sonic the Hedgehog 4"
+  ],
+  "animeToWatchMovies": [
+    "A Whisker Away"
   ]
 }
