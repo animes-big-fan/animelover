@@ -178,7 +178,32 @@ footer{margin-top:24px;background:rgba(255,255,255,.45)}
 :root[data-theme="dark"] footer{background:transparent}
 @media(max-width:760px){main{padding-top:24px}.hero{border-radius:20px;padding:22px}}
 @media(prefers-reduced-motion:reduce){.hero,.toolbar,.section-head,.grid,footer{animation:none}.card:hover{transform:none}.poster img{transition:none}}
-\n</style></head>
+\n
+/* RBX Worlds animated page transitions */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:rbxPageOut .28s cubic-bezier(.4,0,.8,1) both}
+::view-transition-new(root){animation:rbxPageIn .48s cubic-bezier(.16,1,.3,1) both}
+@keyframes rbxPageOut{to{opacity:0;filter:blur(8px);transform:scale(.975)}}
+@keyframes rbxPageIn{from{opacity:0;filter:blur(10px);transform:scale(1.025)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+body{animation:rbxWorldReveal .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes rbxWorldReveal{from{opacity:0}to{opacity:1}}
+.world{position:relative;isolation:isolate;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .3s}
+.world::after{content:"";position:absolute;z-index:-1;inset:-60% auto -60% -80%;width:55%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transition:left .7s ease}
+.world:hover::after{left:140%}
+.world:active{transform:scale(.97)}
+.orb{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.world:hover .orb{transform:rotate(-12deg) scale(1.12);box-shadow:0 0 0 9px rgba(145,120,230,.10),0 10px 28px rgba(80,60,150,.2)}
+.world h2{transition:letter-spacing .35s,color .35s}
+.world:hover h2{letter-spacing:1.3px}
+.enter{display:inline-block;transition:transform .3s}
+.world:hover .enter{transform:translateX(7px)}
+main{animation:rbxContentRise .65s .04s cubic-bezier(.16,1,.3,1) both}
+@keyframes rbxContentRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.page-leaving{pointer-events:none}
+.page-leaving main,.page-leaving header{animation:rbxPageOut .3s ease both}
+@media(prefers-reduced-motion:reduce){body,main{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}.world,.orb,.enter{transition:none!important}}
+
+</style></head>
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME WORLD</span></div><div class="tag">Japanese anime universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
@@ -452,4 +477,22 @@ search.addEventListener("input",render);init();
  send.addEventListener("click",sendMessage);
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
 })();
-</script></body></html>
+</script>
+<script>
+/* Animated navigation between the three RBX worlds */
+(()=>{
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce)return;
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;
+  const url=new URL(link.href,location.href);
+  if(url.origin!==location.origin||!url.pathname.endsWith('.html')||url.pathname===location.pathname)return;
+  event.preventDefault();
+  document.body.classList.add('page-leaving');
+  window.setTimeout(()=>{location.href=url.href;},290);
+ });
+})();
+</script>
+
+</body></html>
