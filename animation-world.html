@@ -525,7 +525,8 @@ html:not([data-theme="dark"]) body.animation-world #rbxJumpOverlay small{
 /* RBX World PDF export */
 .pdf-export-btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:12px 16px;font-family:inherit;font-size:13px;line-height:1.2;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 5px 14px #00000012}.pdf-export-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.pdf-export-btn:disabled{opacity:.6;cursor:wait;transform:none}@media(max-width:480px){.pdf-export-btn{width:100%}}
 
-</style></head>
+</style><script src="./assets/js/jspdf.umd.min.js"></script>
+<script src="./assets/js/qrcode.min.js"></script></head>
 <body class="animation-world">
 <header><div class="top"><a class="brand-home" href="./index.html" aria-label="Go to RBX main menu"><div class="brand">RBX <span>ANIMATION WORLD</span></div><div class="tag">Western animation universe</div></a><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
@@ -556,42 +557,14 @@ const groups = [
  {key:"animationToWatch",label:"Western Animation To Watch",category:"animation",status:"Plan to watch"}
 ];
 let data={},filter="animation";
-async function ensureRbxPdfLibraries(){
- async function loadOne(url,ready){
-  if(ready())return;
-  await new Promise((resolve,reject)=>{
-   const script=document.createElement("script");script.src=url;script.async=true;
-   script.onload=()=>ready()?resolve():reject(new Error("Library loaded but its API was not found: "+url));
-   script.onerror=()=>reject(new Error("Could not load "+url));
-   document.head.appendChild(script);
-  });
- }
- if(!window.jspdf||!window.jspdf.jsPDF){
-  const urls=["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js","https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"];
-  let loaded=false,lastError;
-  for(const url of urls){try{await loadOne(url,()=>!!(window.jspdf&&window.jspdf.jsPDF));loaded=true;break;}catch(e){lastError=e;}}
-  if(!loaded)throw lastError||new Error("jsPDF unavailable");
- }
- if(!window.QRCode||!window.QRCode.toDataURL){
-  const urls=["https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js","https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js","https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"];
-  let loaded=false,lastError;
-  for(const url of urls){try{await loadOne(url,()=>!!(window.QRCode&&window.QRCode.toDataURL));loaded=true;break;}catch(e){lastError=e;}}
-  if(!loaded)throw lastError||new Error("QRCode unavailable");
- }
-}
-
 async function downloadWorldPdf(){
  const button=document.getElementById("downloadWorldPdf");
  if(!data||!groups){alert("Collection data is not ready yet. Try again in a moment.");return;}
- const original=button.textContent;button.disabled=true;button.textContent="Loading PDF tools…";
- try{
-  await ensureRbxPdfLibraries();
- }catch(loadError){
-  console.error("RBX PDF library loading failed:",loadError);
-  alert("PDF tools could not be loaded from the available CDNs. Check your connection, disable any content blocker for this site, then reload the page.");
-  button.disabled=false;button.textContent="Download World PDF";return;
+ const original=button.textContent;button.disabled=true;button.textContent="Generating PDF…";
+ if(!window.jspdf||!window.jspdf.jsPDF||typeof QRCode!=="function"){
+  alert("The built-in PDF tools did not load. Reload the page and try again.");
+  button.disabled=false;button.textContent=original;return;
  }
- button.textContent="Generating PDF…";
  try{
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
   const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();
@@ -627,7 +600,10 @@ async function downloadWorldPdf(){
   }
   if(!total){doc.setFontSize(10);doc.text("No titles have been added to this world yet.",14,35);}
   const pages=doc.getNumberOfPages();
-  const qrData=await QRCode.toDataURL("https://rabbi.qzz.io",{width:160,margin:1,errorCorrectionLevel:"M"});
+  const qrBox=document.createElement("div");qrBox.style.cssText="position:fixed;left:-10000px;top:-10000px;width:160px;height:160px";document.body.appendChild(qrBox);
+  new QRCode(qrBox,{text:"https://rabbi.qzz.io",width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
+  const qrCanvas=qrBox.querySelector("canvas");if(!qrCanvas)throw new Error("QR code canvas was not created");
+  const qrData=qrCanvas.toDataURL("image/png");qrBox.remove();
   for(let p=1;p<=pages;p++){
    doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(115,105,100);
    doc.text("Official Website: rabbi.qzz.io",pageW-27,pageH-8,{align:"right"});
