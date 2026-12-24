@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b12"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
 <meta name="description" content="RBX ANIME — a personal anime, animation and movie collection.">
 <title>Anime World — RBX</title>
 <style>
@@ -376,6 +376,7 @@ main{background:#fff!important}
 const groups = [
  {key:"watchedAnime",label:"Watched Anime",category:"anime",status:"Watched"},
  {key:"watchedAnimeMovies",label:"Anime Movies",category:"anime",status:"Watched"},
+ {key:"animeMoviesToWatch",label:"Anime Movies To Watch",category:"anime",status:"Plan to watch"},
  {key:"animeToWatch",label:"Anime To Watch",category:"anime",status:"Plan to watch"},
  {key:"animeDiscussed",label:"Anime Discussed",category:"anime",status:"Discussed"}
 ];
@@ -422,7 +423,7 @@ function render(){
 const posterCache=new Map(), posterQueue=[];
 let posterWorkerRunning=false;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function posterSlug(title){return title.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function posterSlug(title){return title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
 function showPoster(url,title,placeholder){
  if(!placeholder.isConnected)return;
  const img=document.createElement("img");img.alt=title+" poster";img.loading="lazy";img.decoding="async";
@@ -432,7 +433,7 @@ function showPoster(url,title,placeholder){
 }
 function loadPoster(title,box,placeholder){
  const kind=box.closest(".card")?.dataset.kind||"";
- if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeDiscussed"].includes(kind))return;
+ if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeMoviesToWatch","animeDiscussed"].includes(kind))return;
  if(title==="Re:Zero"){
   showPoster("https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21355-wRVUrGxpvIQQ.jpg",title,placeholder);
   return;
@@ -440,7 +441,7 @@ function loadPoster(title,box,placeholder){
  const localUrl="./images/"+posterSlug(title)+".jpg";
  const local=document.createElement("img");local.alt=title+" poster";local.loading="lazy";local.decoding="async";
  local.onload=()=>{if(placeholder.isConnected)placeholder.replaceWith(local);};
- local.onerror=()=>{local.remove();if(posterCache.has(title)){const cached=posterCache.get(title);if(cached)showPoster(cached,title,placeholder);return;}posterQueue.push({title,placeholder});runPosterQueue();};
+ local.onerror=()=>{local.remove();if(!["watchedAnime","watchedAnimeMovies","animeToWatch","animeMoviesToWatch","animeDiscussed"].includes(kind))return;if(posterCache.has(title)){const cached=posterCache.get(title);if(cached)showPoster(cached,title,placeholder);return;}posterQueue.push({title,placeholder});runPosterQueue();};
  local.src=localUrl;
 }
 const ANILIST_POSTER_QUERY=`query ($search: String) {
@@ -508,7 +509,7 @@ async function init(){
  catch(e){content.innerHTML='<div class="empty">Could not load data.json. Make sure both files are in the repository root.</div>';return;}
  const watched=(data.watchedAnime||[]).length+(data.watchedAnimeMovies||[]).length;
  document.getElementById("total").textContent=watched;
- document.getElementById("plannedTotal").textContent=(data.animeToWatch||[]).length;
+ document.getElementById("plannedTotal").textContent=(data.animeToWatch||[]).length+(data.animeMoviesToWatch||[]).length;
  render();
 }
 
@@ -633,7 +634,8 @@ search.addEventListener("input",render);init();
 (()=>{
  const overlay=document.createElement('div');overlay.id='rbxJumpOverlay';
  overlay.innerHTML='<div class="portal-core"><div class="portal-ring"></div><div class="portal-ring r2"></div><div class="portal-flare"></div><div class="portal-label"><span id="rbxPortalName">NEW WORLD</span><small>ENTERING UNIVERSE</small></div></div>';
- document.body.appendChild(overlay);\n window.addEventListener('pageshow',()=>{overlay.classList.remove('active');document.body.classList.remove('page-leaving');});
+ document.body.appendChild(overlay);
+ window.addEventListener('pageshow',()=>{overlay.classList.remove('active');document.body.classList.remove('page-leaving');});
  document.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;
   const link=target&&target.closest('a[href]');
