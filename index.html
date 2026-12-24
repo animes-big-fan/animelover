@@ -182,10 +182,10 @@ footer{margin-top:24px;background:rgba(255,255,255,.45)}
 <body>
 <header><div class="top"><div><div class="brand">RBX <span>ANIME</span></div><div class="tag">Personal anime archive</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">MY COLLECTION · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
-<section class="hero"><div><div class="tag">Your watch universe</div><h1>Every story,<br><span style="color:var(--accent)">in one place.</span></h1><p>A personal collection of anime, animation and movies.</p></div>
-<div class="stats"><div class="stat"><b id="total">—</b><small>Watched</small></div><div class="stat"><b id="animeTotal">—</b><small>Anime</small></div><div class="stat"><b id="movieTotal">—</b><small>Movies</small></div></div></section>
+<section class="hero"><div><div class="tag">Your watch universe</div><h1>Every story,<br><span style="color:var(--accent)">in one place.</span></h1><p>Anime, Western animation and live-action collections — kept completely separate.</p></div>
+<div class="stats"><div class="stat"><b id="total">—</b><small>Total watched</small></div><div class="stat"><b id="animeTotal">—</b><small>Anime</small></div><div class="stat"><b id="animationTotal">—</b><small>Western animation</small></div><div class="stat"><b id="liveTotal">—</b><small>Live action</small></div></div></section>
 <div class="toolbar"><input id="search" class="search" type="search" placeholder="Search titles..." aria-label="Search titles"><div class="tabs" id="tabs">
-<button class="tab active" data-filter="all">All</button><button class="tab" data-filter="anime">Anime</button><button class="tab" data-filter="animeMovies">Anime Movies</button><button class="tab" data-filter="animation">Animation</button><button class="tab" data-filter="live">Live Action</button><button class="tab" data-filter="watch">To Watch</button><button class="tab" data-filter="discussed">Discussed</button>
+<button class="tab active" data-filter="anime">Anime</button><button class="tab" data-filter="animation">Western Animation</button><button class="tab" data-filter="live">Live Action</button>
 </div></div>
 <div id="content"></div>
 </main>
@@ -207,16 +207,16 @@ footer{margin-top:24px;background:rgba(255,255,255,.45)}
 <footer>RBX ANIME · Built for your collection · Poster artwork sourced from AniList / MyAnimeList data</footer>
 <script>
 const groups = [
- {key:"watchedAnime",label:"Watched Anime",type:"anime",status:"Watched"},
- {key:"watchedAnimeMovies",label:"Anime Movies",type:"animeMovies",status:"Watched"},
- {key:"watchedAnimation",label:"Western Animation",type:"animation",status:"Watched"},
- {key:"watchedLiveAction",label:"Live-Action / CGI",type:"live",status:"Watched"},
- {key:"animeToWatch",label:"Anime To Watch",type:"watch",status:"Plan to watch"},
- {key:"animationToWatch",label:"Animation To Watch",type:"watch",status:"Plan to watch"},
- {key:"liveActionToWatch",label:"Live-Action To Watch",type:"watch",status:"Plan to watch"},
- {key:"animeDiscussed",label:"Anime Discussed",type:"discussed",status:"Discussed"}
+ {key:"watchedAnime",label:"Watched Anime",category:"anime",status:"Watched"},
+ {key:"watchedAnimeMovies",label:"Watched Anime Movies",category:"anime",status:"Watched"},
+ {key:"animeToWatch",label:"Anime To Watch",category:"anime",status:"Plan to watch"},
+ {key:"animeDiscussed",label:"Anime Discussed",category:"anime",status:"Discussed"},
+ {key:"watchedAnimation",label:"Watched Western Animation",category:"animation",status:"Watched"},
+ {key:"animationToWatch",label:"Western Animation To Watch",category:"animation",status:"Plan to watch"},
+ {key:"watchedLiveAction",label:"Watched Live-Action",category:"live",status:"Watched"},
+ {key:"liveActionToWatch",label:"Live-Action To Watch",category:"live",status:"Plan to watch"}
 ];
-let data={},filter="all";
+let data={},filter="anime";
 const root=document.documentElement,themeButton=document.getElementById("themeToggle");
 function applyTheme(theme){root.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀️ Light":"🌙 Dark";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}
 let savedTheme="light";try{savedTheme=localStorage.getItem("rbx-theme")||"light";}catch(e){}
@@ -233,7 +233,7 @@ function render(){
  const q=search.value.trim().toLowerCase();content.innerHTML="";
  let visible=0;
  groups.forEach(g=>{
-  if(!q && filter!=="all" && filter!==g.type)return;
+  if(filter!==g.category)return;
   let items=itemsFor(g).filter(x=>x.title.toLowerCase().includes(q));if(!items.length)return;visible+=items.length;
   const section=document.createElement("section");section.innerHTML=`<div class="section-head"><h2>${g.label}</h2><div class="section-actions"><span class="count">${items.length} titles</span><button class="copy-btn copy-all" type="button">Copy list</button></div></div><div class="grid"></div>`;
   section.querySelector(".copy-all").addEventListener("click",async()=>{const ok=await copyText(items.map(x=>x.title).join("\n"));const button=section.querySelector(".copy-all");button.textContent=ok?"Copied!":"Copy failed";setTimeout(()=>{button.textContent="Copy list";},1500);});
@@ -340,8 +340,9 @@ async function init(){
  catch(e){content.innerHTML='<div class="empty">Could not load data.json. Make sure both files are in the repository root.</div>';return;}
  const watched=(data.watchedAnime||[]).length+(data.watchedAnimeMovies||[]).length+(data.watchedAnimation||[]).length+(data.watchedLiveAction||[]).length;
  document.getElementById("total").textContent=watched;
- document.getElementById("animeTotal").textContent=(data.watchedAnime||[]).length;
- document.getElementById("movieTotal").textContent=(data.watchedAnimeMovies||[]).length+(data.watchedAnimation||[]).length+(data.watchedLiveAction||[]).length;
+ document.getElementById("animeTotal").textContent=(data.watchedAnime||[]).length+(data.watchedAnimeMovies||[]).length;
+ document.getElementById("animationTotal").textContent=(data.watchedAnimation||[]).length;
+ document.getElementById("liveTotal").textContent=(data.watchedLiveAction||[]).length;
  render();
 }
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();});
