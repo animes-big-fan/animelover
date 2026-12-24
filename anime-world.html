@@ -276,8 +276,22 @@ footer{margin-top:25px}
 @media(max-width:760px){.hero{border-radius:18px}.toolbar{top:65px}.grid{gap:11px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.card,.poster img{transition:none!important}}
 
+
+/* ANIME WORLD — neon manga / cinematic archive */
+body.anime-world{--accent:#8b5cf6;--accent2:#22d3ee;background:radial-gradient(ellipse at 85% 0%,rgba(124,58,237,.19),transparent 38%),radial-gradient(ellipse at 0% 45%,rgba(34,211,238,.07),transparent 34%),var(--bg)}
+.anime-world header{background:rgba(13,12,27,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(167,139,250,.25)}
+.anime-world .brand span{color:#a78bfa}
+.anime-world .hero{border:1px solid rgba(167,139,250,.25);background:linear-gradient(125deg,rgba(91,33,182,.22),rgba(8,145,178,.08)),var(--panel);box-shadow:0 20px 70px rgba(91,33,182,.12)}
+.anime-world .hero h1{font-size:clamp(42px,6vw,68px);letter-spacing:-.06em}
+.anime-world .stat{border-color:rgba(167,139,250,.25);background:linear-gradient(145deg,#201638,#111521)}
+.anime-world .grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.anime-world .card{border-radius:16px;border-color:rgba(167,139,250,.18);background:linear-gradient(160deg,var(--panel),rgba(91,33,182,.035))}
+.anime-world .poster{aspect-ratio:2/3;height:auto}
+.anime-world .kind{background:#261644;color:#e9ddff;border-color:#8b5cf655}
+.anime-world .tab.active,.anime-world #rbxPickNow{background:linear-gradient(120deg,#7c3aed,#0891b2);border-color:transparent}
+
 </style></head>
-<body>
+<body class="anime-world">
 <header><div class="top"><div><div class="brand">RBX <span>ANIME WORLD</span></div><div class="tag">Japanese anime universe</div></div><div style="display:flex;align-items:center;gap:12px"><div class="tag">SEPARATE WORLD · 2027</div><button id="themeToggle" class="tab" type="button" aria-label="Switch color theme" title="Switch theme">☀️ Light</button></div></div></header>
 <main>
 <section class="hero"><div><div class="tag">Japanese anime universe</div><h1>Anime<br><span style="color:var(--accent)">World.</span></h1><p>Japanese anime series, franchise movies, and anime watch plans.</p><p style="margin-top:14px"><a href="./index.html" style="color:var(--accent);font-weight:800;text-decoration:none">← All Worlds</a></p></div>
