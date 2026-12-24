@@ -226,7 +226,7 @@ main{animation:rbxContentRise .65s .04s cubic-bezier(.16,1,.3,1) both}
 
 
 /* World-specific random title picker */
-#rbxPickerOpen{position:fixed;right:22px;bottom:22px;z-index:30;border:1px solid var(--accent);background:linear-gradient(135deg,var(--accent),#403080);color:#fff;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 12px 32px #0004;cursor:pointer}
+#rbxPickerOpen{position:fixed;right:22px;bottom:88px;z-index:30;border:1px solid var(--accent);background:linear-gradient(135deg,var(--accent),#403080);color:#fff;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 12px 32px #0004;cursor:pointer}
 #rbxPickerShade{position:fixed;inset:0;z-index:10000;background:#050610c9;backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
 #rbxPickerShade.open{display:grid;animation:rbxPickerFade .22s ease both}
 #rbxPickerDialog{width:min(460px,100%);padding:25px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 24px 80px #0008;animation:rbxPickerPop .3s cubic-bezier(.16,1,.3,1) both}
@@ -239,7 +239,7 @@ main{animation:rbxContentRise .65s .04s cubic-bezier(.16,1,.3,1) both}
 @keyframes rbxPickerFade{from{opacity:0}to{opacity:1}}
 @keyframes rbxPickerPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#rbxPickerShade.open #rbxPickerDialog{animation-duration:.3s!important}}
-@media(max-width:480px){#rbxPickerOpen{right:14px;bottom:14px;padding:11px 14px;font-size:12px}}
+@media(max-width:480px){#rbxPickerOpen{right:14px;bottom:78px;padding:11px 14px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#rbxJumpOverlay .portal-ring,#rbxJumpOverlay .portal-flare,#rbxJumpOverlay .portal-label,#rbxJumpOverlay .portal-core:after{animation-duration:1s!important;animation-iteration-count:infinite!important}#rbxJumpOverlay{transition-duration:.2s!important}}
 
 </style></head>
