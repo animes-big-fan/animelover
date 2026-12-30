@@ -1,0 +1,6 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabase=createClient("https://covvwbmvedbnmzaibpdl.supabase.co","sb_publishable_fJlq_lRyguI5XiAb-9q-2Q_V98sZ3P8");
+const target=document.getElementById("leaderboardContent");
+const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){try{const {data,error}=await supabase.from("game_leaderboard").select("username,display_name,total_score,games_played,highest_score,rank").order("rank").limit(100);if(error)throw error;if(!data?.length){target.textContent="No ranked players yet. Sign up and submit a score to claim the first place.";return;}target.innerHTML='<div class="leaderboard-table-wrap"><table class="leaderboard"><thead><tr><th>Rank</th><th>Player</th><th>Total score</th><th>Games played</th><th>Best score</th></tr></thead><tbody>'+data.map(p=>'<tr><td>#'+Number(p.rank)+'</td><td>'+escapeHtml(p.display_name)+' <small>@'+escapeHtml(p.username)+'</small></td><td>'+Number(p.total_score)+'</td><td>'+Number(p.games_played)+'</td><td>'+Number(p.highest_score)+'</td></tr>').join("")+'</tbody></table></div>';}catch(e){target.textContent="Leaderboard is temporarily unavailable.";}}
+load();
