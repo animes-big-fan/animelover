@@ -8,7 +8,7 @@ let session=null,profile=null,handledUserId=null,roundFinished=false,syncPromise
 const clean=s=>String(s??"").trim();
 async function loadData(){const [c,q]=await Promise.all([fetch("./secret/data.json").then(r=>r.json()),fetch("./secret/questions.json").then(r=>r.json())]);config=c;questions=q;renderGames();}
 function renderGames(){
- if(!session){$("gamesGrid").innerHTML='<section class="panel" style="grid-column:1/-1;padding:28px;text-align:center"><h2>🔒 Members-only game zone</h2><p class="notice">Sign in to reveal and play the RBX SECRET games.</p><button class="btn" id="unlockGamesButton" type="button">Login / Create account</button></section>';$("unlockGamesButton")?.addEventListener("click",()=>{authMode="login";showAccount();});return;}
+ if(!config?.games){$("gamesGrid").innerHTML='<section class="panel"><p class="notice">Loading games…</p></section>';return;}
  $("gamesGrid").innerHTML=config.games.map((g,i)=>`<article class="game-card"><div class="game-icon">${["01","02","03"][i]||"★"}</div><h2>${g.title}</h2><p>${g.description}</p><button class="btn" data-game="${g.id}">Play now</button></article>`).join("");
  $("gamesGrid").querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>startGame(b.dataset.game)));
 }
