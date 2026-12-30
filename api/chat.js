@@ -1,5 +1,6 @@
 // Vercel serverless endpoint. Keep OPENAI_API_KEY and RBX_CHAT_ACCESS_CODE in Vercel Environment Variables.
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed." });
 
   const expectedCode = process.env.RBX_CHAT_ACCESS_CODE;
@@ -30,9 +31,9 @@ export default async function handler(req, res) {
     }
 
     const compactCollection = {};
-    for (const key of ["watchedAnime", "watchedAnimeMovies", "watchedAnimation", "watchedLiveAction", "animeToWatch", "animationToWatch", "liveActionToWatch", "animeDiscussed"]) {
+    for (const key of ["watchedAnime", "watchedAnimeMovies", "animeToWatch", "animeMoviesToWatch", "animeDiscussed", "watchedAnimation", "animationToWatch", "watchedLiveActionMovies", "watchedLiveActionSeries", "liveActionToWatch"]) {
       if (Array.isArray(collection[key])) {
-        compactCollection[key] = collection[key].slice(0, 100).map(x => String(x).slice(0, 120));
+        compactCollection[key] = collection[key].slice(0, 100).filter(x => typeof x === "string").map(x => x.trim().slice(0, 120)).filter(Boolean);
       }
     }
 
