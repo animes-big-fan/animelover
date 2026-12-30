@@ -6,11 +6,21 @@ let config,questions,currentGame,round=[],answers=[],position=0,authMode="signup
 let session=null,profile=null,handledUserId=null,roundFinished=false,syncPromise=null;
 const clean=s=>String(s??"").trim();
 async function fetchGameJson(path){
- const urls=["./secret/"+path,"https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+path];
+ const urls=[
+  "https://cdn.jsdelivr.net/gh/animes-big-fan/animelover@main/secret/"+path,
+  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+path,
+  new URL("./secret/"+path,document.baseURI).href
+ ];
  let lastError;
  for(const url of urls){
-  try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status+" loading "+path);return await response.json();}
-  catch(error){lastError=error;}
+  try{
+   const response=await fetch(url,{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status+" loading "+path+" from "+url);
+   const text=await response.text();
+   const data=JSON.parse(text);
+   if(!data||typeof data!=="object")throw new Error("Invalid JSON data in "+path);
+   return data;
+  }catch(error){lastError=error;console.warn("RBX SECRET data source failed:",url,error);}
  }
  throw lastError||new Error("Could not load "+path);
 }
@@ -22,7 +32,7 @@ async function loadData(){
   config=c;questions=q;renderGames();
  }catch(error){
   console.error("RBX SECRET game data failed:",error);
-  $("gamesGrid").innerHTML='<section class="panel" style="grid-column:1/-1;padding:24px"><h2>Games could not load</h2><p class="notice">The game data could not be reached. Check your connection and reload the page.</p><button class="btn" id="retryGamesButton" type="button">Retry loading games</button></section>';
+  $("gamesGrid").innerHTML='<section class="panel" style="grid-column:1/-1;padding:24px"><h2>Games could not load</h2><p class="notice">Game data failed to load: ' + clean(error.message) + '</p><button class="btn" id="retryGamesButton" type="button">Retry loading games</button></section>';
   $("retryGamesButton")?.addEventListener("click",loadData);
  }
 }
