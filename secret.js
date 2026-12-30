@@ -1,4 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+let supabase=null;
+const SUPABASE_URL="https://covvwbmvedbnmzaibpdl.supabase.co";
+const SUPABASE_KEY="sb_publishable_fJlq_lRyguI5XiAb-9q-2Q_V98sZ3P8";
 const SUPABASE_URL="https://covvwbmvedbnmzaibpdl.supabase.co";
 const SUPABASE_KEY="sb_publishable_fJlq_lRyguI5XiAb-9q-2Q_V98sZ3P8";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"rbx-secret-auth-v1"}});
@@ -55,6 +57,7 @@ $("closeAuthButton").addEventListener("click",()=>$("authModal").classList.remov
 $("switchAuthButton").addEventListener("click",()=>{authMode=authMode==="signup"?"login":"signup";showAccount();});
 $("sendCodeButton").addEventListener("click",async()=>{
  const identifier=clean($("playerUsername").value),password=$("playerPassword").value;
+ if(!supabase){$("authNotice").textContent="Account service could not connect. Games remain available; please retry later.";return;}
  if(authMode==="signup"){
   const email=clean($("playerEmail").value).toLowerCase(),name=clean($("playerName").value);
   if(!name){$("authNotice").textContent="Enter your display name.";return;}
@@ -83,9 +86,20 @@ $("sendCodeButton").addEventListener("click",async()=>{
   await syncSession();$("authNotice").textContent="Login successful.";
  }catch(e){$("authNotice").textContent=e.message||"Login failed. Check your details.";}finally{$("sendCodeButton").disabled=false;}
 });
-async function syncSession(){if(syncPromise)return syncPromise;syncPromise=(async()=>{let {data:{session:s}}=await supabase.auth.getSession();if(s&&s.expires_at&&s.expires_at*1000<Date.now()+60000){const refreshed=await supabase.auth.refreshSession();s=refreshed.data?.session||null;}session=s;if(!s){handledUserId=null;profile=null;paintAccount();renderGames();return;}if(handledUserId===s.user.id&&profile)return;let {data:p,error}=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();if(!p&&!error){const metadata=s.user.user_metadata||{};const username=clean(metadata.username);const displayName=clean(metadata.display_name);if(username&&displayName){const created=await supabase.from("game_profiles").upsert({user_id:s.user.id,username,display_name:displayName},{onConflict:"user_id"});if(!created.error){const fetched=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();p=fetched.data;error=fetched.error;}else error=created.error;}}if(error||!p){$("playerHint").textContent="Could not load your player profile: "+(error?.message||"profile not found");paintAccount();return;}profile=p;handledUserId=s.user.id;$("authModal").classList.remove("open");paintAccount();renderGames();})();try{return await syncPromise;}finally{syncPromise=null;}}
+async function syncSession(){if(!supabase)return;if(syncPromise)return syncPromise;syncPromise=(async()=>{let {data:{session:s}}=await supabase.auth.getSession();if(s&&s.expires_at&&s.expires_at*1000<Date.now()+60000){const refreshed=await supabase.auth.refreshSession();s=refreshed.data?.session||null;}session=s;if(!s){handledUserId=null;profile=null;paintAccount();renderGames();return;}if(handledUserId===s.user.id&&profile)return;let {data:p,error}=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();if(!p&&!error){const metadata=s.user.user_metadata||{};const username=clean(metadata.username);const displayName=clean(metadata.display_name);if(username&&displayName){const created=await supabase.from("game_profiles").upsert({user_id:s.user.id,username,display_name:displayName},{onConflict:"user_id"});if(!created.error){const fetched=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();p=fetched.data;error=fetched.error;}else error=created.error;}}if(error||!p){$("playerHint").textContent="Could not load your player profile: "+(error?.message||"profile not found");paintAccount();return;}profile=p;handledUserId=s.user.id;$("authModal").classList.remove("open");paintAccount();renderGames();})();try{return await syncPromise;}finally{syncPromise=null;}}
 function paintAccount(){if(profile){$("playerLabel").textContent=profile.display_name+" (@"+profile.username+")";$("playerHint").textContent="Signed in · verified scores are saved to your account.";$("authButton").textContent="Sign out";$("accountButton").textContent="Sign out";}else{$("playerLabel").textContent="Playing as Guest";$("playerHint").textContent="Guest scores are practice-only and are not saved.";$("authButton").textContent="Create account / Login";$("accountButton").textContent="Sign in";}}
-async function signOut(){await supabase.auth.signOut();session=null;profile=null;handledUserId=null;paintAccount();renderGames();}
+async function signOut(){if(!supabase){$("playerHint").textContent="Account service is currently unavailable.";return;}await supabase.auth.signOut();session=null;profile=null;handledUserId=null;paintAccount();renderGames();}
 $("leaderboardButton").addEventListener("click",()=>$("leaderboardPanel").scrollIntoView({behavior:"smooth"}));
-supabase.auth.onAuthStateChange((event,s)=>{session=s;setTimeout(()=>{syncSession();renderGames();},0);});
-loadData();syncSession();
+async function initSupabase(){
+ try{
+  const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
+  supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"rbx-secret-auth-v1"}});
+  supabase.auth.onAuthStateChange((event,s)=>{session=s;setTimeout(()=>{syncSession();renderGames();},0);});
+  await syncSession();
+ }catch(error){
+  console.error("RBX SECRET account service failed to initialize:",error);
+  $("playerHint").textContent="Account service is unavailable. You can still play guest practice rounds.";
+ }
+}
+loadData();
+initSupabase();
