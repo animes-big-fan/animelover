@@ -8,9 +8,9 @@ const clean=s=>String(s??"").trim();
 async function fetchGameJson(path){
  const safePath=encodeURIComponent(path);
  const urls=[
-  "https://animes-big-fan.github.io/animelover/secret/"+safePath+"?v=9",
-  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+safePath+"?v=9",
-  "https://cdn.jsdelivr.net/gh/animes-big-fan/animelover@main/secret/"+safePath+"?v=9"
+  "https://animes-big-fan.github.io/animelover/secret/"+safePath+"?v=10",
+  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+safePath+"?v=10",
+  "https://cdn.jsdelivr.net/gh/animes-big-fan/animelover@main/secret/"+safePath+"?v=10"
  ];
  let errors=[];
  for(const url of urls){
