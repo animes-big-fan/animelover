@@ -4,7 +4,7 @@ const SUPABASE_KEY="sb_publishable_fJlq_lRyguI5XiAb-9q-2Q_V98sZ3P8";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let config,questions,currentGame,round=[],answers=[],position=0,authMode="signup",pendingEmail="";
-let session=null,profile=null,handledUserId=null,roundFinished=false;
+let session=null,profile=null,handledUserId=null,roundFinished=false,syncPromise=null;
 const clean=s=>String(s??"").trim();
 async function loadData(){const [c,q]=await Promise.all([fetch("./secret/data.json").then(r=>r.json()),fetch("./secret/questions.json").then(r=>r.json())]);config=c;questions=q;renderGames();loadLeaderboard();}
 function renderGames(){$("gamesGrid").innerHTML=config.games.map((g,i)=>`<article class="game-card"><div class="game-icon">${["01","02","03"][i]||"★"}</div><h2>${g.title}</h2><p>${g.description}</p><button class="btn" data-game="${g.id}">Play now</button></article>`).join("");$("gamesGrid").querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>startGame(b.dataset.game)));}
