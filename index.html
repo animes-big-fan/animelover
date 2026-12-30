@@ -167,6 +167,49 @@ footer{padding:28px 20px 32px;background:rgba(255,250,243,.55)!important;color:#
 @media(max-width:580px){.top{min-height:70px;padding:13px 18px}.top>.tag{font-size:8px;letter-spacing:1.2px}main{padding:45px 17px 88px}.hero{margin-bottom:30px}.hero h1{font-size:clamp(43px,13vw,64px)}.worlds{grid-template-columns:1fr;gap:15px}.world{min-height:265px;padding:24px;border-radius:22px!important}.orb{width:64px;height:64px;margin-bottom:24px;border-radius:20px!important}#rbxRandomWorld{right:15px;bottom:15px;padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){.world,.orb,#rbxRandomWorld{transition:none!important}}
 
+
+/* RBX LIQUID GLASS — cinematic universe selector */
+:root{color-scheme:dark;--bg:#080d19;--text:#f5f7ff;--muted:#b2bdd2;--line:rgba(210,225,255,.19);--accent:#b9a7ff}
+html,body{min-height:100%;background:#080d19!important;color:#f5f7ff!important}
+body{position:relative;isolation:isolate;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 14% 12%,rgba(92,89,190,.30),transparent 34%),radial-gradient(ellipse at 88% 22%,rgba(46,157,177,.22),transparent 31%),radial-gradient(ellipse at 52% 100%,rgba(121,74,151,.18),transparent 42%),#080d19!important}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+body:before{width:340px;height:340px;left:-170px;top:34%;background:radial-gradient(circle,rgba(121,104,255,.16),transparent 70%)}
+body:after{width:420px;height:420px;right:-210px;bottom:2%;background:radial-gradient(circle,rgba(69,206,208,.13),transparent 70%)}
+header{position:sticky;top:0;z-index:50;background:rgba(11,16,31,.52)!important;border-bottom:1px solid rgba(220,230,255,.12)!important;backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%)}
+.top{max-width:1280px;min-height:84px;padding:16px 30px}
+.brand{font-size:25px;letter-spacing:3px;color:#f5f7ff!important;text-shadow:0 2px 24px rgba(157,145,255,.25)}
+.brand span{color:#b8adff!important}
+.tag{color:#aab7d0!important;font-size:10px;letter-spacing:2.2px}
+main{max-width:1280px;padding:clamp(52px,8vw,105px) 30px 92px}
+.hero{max-width:880px;margin:0 auto clamp(40px,6vw,72px)}
+.hero:before{width:74px;height:3px;border-radius:10px;background:linear-gradient(90deg,#8d7aff,#65d9df);box-shadow:0 0 22px rgba(130,120,255,.7);margin-bottom:24px}
+.hero>.tag{padding:9px 16px;border:1px solid rgba(190,201,255,.22);border-radius:999px;background:rgba(255,255,255,.055);color:#c6d0e8!important;backdrop-filter:blur(14px);box-shadow:inset 0 1px rgba(255,255,255,.10)}
+.hero h1{font-size:clamp(48px,8vw,88px);line-height:.98;letter-spacing:-.07em;margin:24px 0 20px;color:#f7f8ff!important;text-shadow:0 8px 50px rgba(119,108,255,.18)}
+.hero h1 span{color:#b9b0ff!important;background:linear-gradient(100deg,#d1c6ff,#82dce8 78%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{max-width:610px;color:#aebbd2!important;font-size:clamp(15px,1.5vw,18px);line-height:1.85}
+.worlds{gap:22px;align-items:stretch}
+.world,.world:nth-child(2),.world:nth-child(3){position:relative;isolation:isolate;min-height:355px;padding:30px 29px 25px;border-radius:28px!important;border:1px solid rgba(207,220,255,.20)!important;background:linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 55%,rgba(124,142,255,.055))!important;color:#f5f7ff!important;box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);overflow:hidden}
+.world:before,.world:nth-child(2):before,.world:nth-child(3):before{content:"";position:absolute;z-index:-1;inset:0;opacity:1;background:radial-gradient(circle at 95% 0,rgba(151,132,255,.25),transparent 48%),linear-gradient(135deg,rgba(255,255,255,.055),transparent 52%)!important;pointer-events:none}
+.world:nth-child(2):before{background:radial-gradient(circle at 95% 0,rgba(87,219,204,.22),transparent 48%),linear-gradient(135deg,rgba(255,255,255,.05),transparent 52%)!important}
+.world:nth-child(3):before{background:radial-gradient(circle at 95% 0,rgba(255,174,125,.22),transparent 48%),linear-gradient(135deg,rgba(255,255,255,.05),transparent 52%)!important}
+.world:after{z-index:0;opacity:.55}
+.world:hover{transform:translateY(-9px)!important;border-color:rgba(190,190,255,.48)!important;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055))!important;box-shadow:0 32px 80px rgba(0,0,0,.38),0 0 35px rgba(133,119,255,.12),inset 0 1px 0 rgba(255,255,255,.22)!important}
+.world .orb{width:76px;height:76px;margin-bottom:35px;border-radius:23px!important;background:linear-gradient(145deg,rgba(198,190,255,.95),rgba(117,107,220,.72))!important;color:#17152f!important;font-size:29px!important;border:1px solid rgba(255,255,255,.32);box-shadow:0 12px 32px rgba(102,91,221,.25),inset 0 1px rgba(255,255,255,.6)!important}
+.world:nth-child(2) .orb{background:linear-gradient(145deg,rgba(174,245,232,.95),rgba(72,172,163,.76))!important;color:#0c3435!important}
+.world:nth-child(3) .orb{background:linear-gradient(145deg,rgba(255,220,184,.96),rgba(203,132,105,.78))!important;color:#48251f!important}
+.world h2{font-size:clamp(20px,2vw,25px);font-weight:850;letter-spacing:-.025em;color:#f5f7ff!important;margin-bottom:11px}
+.world p{max-width:290px;color:#b7c2d8!important;font-size:14px;line-height:1.8}
+.enter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:17px;border-top:1px solid rgba(220,230,255,.16)!important;color:#d2ceff!important;font-size:13px;font-weight:850}
+.enter:after{content:"↗";display:grid;place-items:center;width:31px;height:31px;border-radius:50%;border:1px solid rgba(211,220,255,.2);background:rgba(255,255,255,.09);font-size:17px}
+#rbxRandomWorld{right:26px;bottom:24px;padding:13px 19px;border-radius:999px;background:rgba(128,111,237,.25)!important;color:#f6f5ff!important;border:1px solid rgba(206,198,255,.35)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 36px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.2)!important;font-size:13px;letter-spacing:.02em}
+#rbxRandomWorld:hover{background:rgba(151,133,255,.42)!important;transform:translateY(-3px)}
+footer{padding:29px 20px 34px;background:rgba(8,13,25,.42)!important;color:#8f9db8!important;border-top:1px solid rgba(210,225,255,.12)!important;font-size:10px;letter-spacing:2px}
+#rbxJumpOverlay{background:radial-gradient(circle at center,rgba(89,83,174,.42),rgba(7,10,22,.96) 62%,#050711)!important}
+#rbxJumpOverlay .portal-label,#rbxJumpOverlay .portal-label small{color:#f5f4ff!important}
+@media(max-width:850px){.worlds{grid-template-columns:1fr 1fr}.world,.world:nth-child(2),.world:nth-child(3){min-height:315px}}
+@media(max-width:580px){.top{min-height:72px;padding:13px 18px}.top>.tag{font-size:8px;letter-spacing:1.1px}main{padding:48px 17px 88px}.hero{margin-bottom:32px}.hero h1{font-size:clamp(46px,13vw,66px)}.worlds{grid-template-columns:1fr;gap:15px}.world,.world:nth-child(2),.world:nth-child(3){min-height:270px;padding:24px;border-radius:23px!important}.world .orb{width:65px;height:65px;margin-bottom:25px;border-radius:20px!important}#rbxRandomWorld{right:15px;bottom:15px;padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){.world,.world .orb,#rbxRandomWorld{transition:none!important}}
+
 </style></head><body><header><div class="top"><div><div class="brand">RBX <span>WORLDS</span></div><div class="tag">Three separate universes</div></div><div class="tag">Personal collection</div></div></header><main><section class="hero"><div class="tag">Choose your universe</div><h1>Three worlds.<br><span style="color:var(--accent)">No mixing.</span></h1><p>Each world has its own collection, watchlist and identity.</p></section><section class="worlds" id="rbxWorldsAnchor"><a class="world" href="./anime-world.html"><div class="orb">A</div><h2>ANIME WORLD</h2><p>Japanese anime series, anime movies, and anime watchlists.</p><span class="enter">Enter Anime World →</span></a><a class="world" href="./animation-world.html"><div class="orb">W</div><h2>ANIMATION WORLD</h2><p>Western animated movies and franchises, separate from anime.</p><span class="enter">Enter Animation World →</span></a><a class="world" href="./human-world.html"><div class="orb">H</div><h2>HUMAN WORLD</h2><p>Live-action movies and series, in their own universe.</p><span class="enter">Enter Human World →</span></a></section></main><footer>RBX WORLDS · Anime · Animation · Human</footer><button id="rbxRandomWorld" type="button">↗ Random World</button>
 
 <script>
