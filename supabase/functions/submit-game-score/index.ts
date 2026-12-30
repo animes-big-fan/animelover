@@ -34,6 +34,10 @@ Deno.serve(async (req: Request) => {
     }
     if (seen.size!==8) return new Response(JSON.stringify({error:"Incomplete round"}),{status:400,headers:{...cors,"Content-Type":"application/json"}});
     const admin=createClient(url,service);
+    const {data:profile}=await admin.from("game_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
+    if (!profile) return new Response(JSON.stringify({error:"Player profile is missing"}),{status:403,headers:{...cors,"Content-Type":"application/json"}});
+    const {data:lastScore}=await admin.from("game_scores").select("played_at").eq("user_id",user.id).order("played_at",{ascending:false}).limit(1).maybeSingle();
+    if (lastScore && Date.now()-new Date(lastScore.played_at).getTime()<15000) return new Response(JSON.stringify({error:"Please wait a few seconds before submitting another round."}),{status:429,headers:{...cors,"Content-Type":"application/json"}});
     const {error:insertError}=await admin.from("game_scores").insert({user_id:user.id,game_id:gameId,score});
     if (insertError) throw insertError;
     return new Response(JSON.stringify({score,max_score:80,correct:score/10}),{status:200,headers:{...cors,"Content-Type":"application/json"}});
