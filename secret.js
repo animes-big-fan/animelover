@@ -6,21 +6,25 @@ let config,questions,currentGame,currentDifficulty,round=[],answers=[],position=
 let session=null,profile=null,handledUserId=null,roundFinished=false,syncPromise=null,timerHandle=null,timeLeft=0,unlockedLevels=["easy"];
 const clean=s=>String(s??"").trim();
 async function fetchGameJson(path){
+ const safePath=encodeURIComponent(path);
  const urls=[
-  new URL("./secret/"+path+"?v=8",document.baseURI).href,
-  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+path+"?v=8"
+  "https://animes-big-fan.github.io/animelover/secret/"+safePath+"?v=9",
+  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+safePath+"?v=9",
+  "https://cdn.jsdelivr.net/gh/animes-big-fan/animelover@main/secret/"+safePath+"?v=9"
  ];
- let lastError;
+ let errors=[];
  for(const url of urls){
   try{
-   const response=await fetch(url,{cache:"no-store"});
-   if(!response.ok)throw new Error("HTTP "+response.status+" loading "+path+" from "+url);
-   const data=await response.json();
-   if(!data||typeof data!=="object")throw new Error("Invalid JSON data in "+path);
+   const response=await fetch(url,{cache:"no-store",mode:"cors"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const body=await response.text();
+   let data;
+   try{data=JSON.parse(body);}catch{throw new Error("Response was not valid JSON (possibly a Pages 404 page).");}
+   if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid JSON object.");
    return data;
-  }catch(error){lastError=error;console.warn("RBX SECRET data source failed:",url,error);}
+  }catch(error){errors.push(url+" — "+(error.message||String(error)));console.warn("RBX SECRET JSON source failed:",url,error);}
  }
- throw new Error("GitHub JSON file "+path+" could not be loaded: "+(lastError?.message||"unknown error"));
+ throw new Error("Could not load "+path+". "+errors.join(" | "));
 }
 async function loadData(){
  $("gamesGrid").innerHTML='<section class="panel loading-panel"><span class="loading-spinner" aria-hidden="true"></span><p class="notice">Loading game library…</p></section>';
