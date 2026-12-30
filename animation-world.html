@@ -525,6 +525,22 @@ html:not([data-theme="dark"]) body.animation-world #rbxJumpOverlay small{
 /* RBX World PDF export */
 .pdf-export-btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:12px 16px;font-family:inherit;font-size:13px;line-height:1.2;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 5px 14px #00000012}.pdf-export-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.pdf-export-btn:disabled{opacity:.6;cursor:wait;transform:none}@media(max-width:480px){.pdf-export-btn{width:100%}}
 
+
+/* RBX FINAL QUALITY LAYER — accessibility, focus and responsive polish */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+ outline:3px solid var(--accent)!important;outline-offset:3px!important;
+}
+button{font:inherit}
+button:disabled{opacity:.55;cursor:not-allowed}
+img{max-width:100%}
+input,select,textarea{font:inherit}
+::selection{background:var(--accent);color:#fff}
+@media(hover:hover){
+ .tab:not(.active):hover,.copy-btn:hover{border-color:var(--accent)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style><script src="./assets/js/jspdf.umd.min.js"></script>
 <script src="./assets/js/qrcode.min.js"></script></head>
 <body class="animation-world">
