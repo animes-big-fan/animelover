@@ -6,7 +6,27 @@ const $=id=>document.getElementById(id);
 let config,questions,currentGame,round=[],answers=[],position=0,authMode="signup",pendingEmail="";
 let session=null,profile=null,handledUserId=null,roundFinished=false,syncPromise=null;
 const clean=s=>String(s??"").trim();
-async function loadData(){const [c,q]=await Promise.all([fetch("./secret/data.json").then(r=>r.json()),fetch("./secret/questions.json").then(r=>r.json())]);config=c;questions=q;renderGames();}
+async function fetchGameJson(path){
+ const urls=["./secret/"+path,"https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+path];
+ let lastError;
+ for(const url of urls){
+  try{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status+" loading "+path);return await response.json();}
+  catch(error){lastError=error;}
+ }
+ throw lastError||new Error("Could not load "+path);
+}
+async function loadData(){
+ $("gamesGrid").innerHTML='<section class="panel"><p class="notice">Loading games…</p></section>';
+ try{
+  const [c,q]=await Promise.all([fetchGameJson("data.json"),fetchGameJson("questions.json")]);
+  if(!Array.isArray(c.games)||!q["anime-quiz"]||!q["general-quiz"]||!q["word-scramble"])throw new Error("Game data format is incomplete.");
+  config=c;questions=q;renderGames();
+ }catch(error){
+  console.error("RBX SECRET game data failed:",error);
+  $("gamesGrid").innerHTML='<section class="panel" style="grid-column:1/-1;padding:24px"><h2>Games could not load</h2><p class="notice">The game data could not be reached. Check your connection and reload the page.</p><button class="btn" id="retryGamesButton" type="button">Retry loading games</button></section>';
+  $("retryGamesButton")?.addEventListener("click",loadData);
+ }
+}
 function renderGames(){
  if(!config?.games){$("gamesGrid").innerHTML='<section class="panel"><p class="notice">Loading games…</p></section>';return;}
  $("gamesGrid").innerHTML=config.games.map((g,i)=>`<article class="game-card"><div class="game-icon">${["01","02","03"][i]||"★"}</div><h2>${g.title}</h2><p>${g.description}</p><button class="btn" data-game="${g.id}">Play now</button></article>`).join("");
