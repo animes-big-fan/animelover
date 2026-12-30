@@ -15,9 +15,54 @@ async function finishGame(){roundFinished=true;$("nextButton").disabled=true;$("
 async function loadLeaderboard(){try{const {data,error}=await supabase.from("game_leaderboard").select("username,display_name,total_score,games_played,highest_score,rank").order("rank").limit(10);if(error)throw error;if(!data?.length){$("leaderboardContent").textContent="No ranked players yet. Sign up and submit a score to claim the first place.";return;}$("leaderboardContent").innerHTML=`<table class="leaderboard"><thead><tr><th>Rank</th><th>Player</th><th>Total</th><th>Games</th><th>Best</th></tr></thead><tbody>${data.map(p=>`<tr><td>#${p.rank}</td><td>${escapeHtml(p.display_name)} <small>@${escapeHtml(p.username)}</small></td><td>${p.total_score}</td><td>${p.games_played}</td><td>${p.highest_score}</td></tr>`).join("")}</tbody></table>`;}catch(e){$("leaderboardContent").textContent="Leaderboard is temporarily unavailable.";}}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-function showAccount(){ $("authModal").classList.add("open");$("authNotice").textContent="";$("authModeTitle").textContent=authMode==="signup"?"Create player account":"Login to your account";$("signupFields").style.display=authMode==="signup"?"block":"none";$("playerEmailField").style.display=authMode==="signup"?"grid":"none";$("playerUsernameLabel").textContent=authMode==="signup"?"Username":"Username or email";$("playerUsername").placeholder=authMode==="signup"?"Choose a username":"Enter username or email";$("passwordField").style.display="grid";async function syncSession(){if(syncPromise)return syncPromise;syncPromise=(async()=>{const {data:{session:s}}=await supabase.auth.getSession();session=s;if(!s){handledUserId=null;profile=null;paintAccount();return;}if(handledUserId===s.user.id&&profile)return;let {data:p,error}=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();if(!p&&!error){const metadata=s.user.user_metadata||{};const username=clean(metadata.username);const displayName=clean(metadata.display_name);if(username&&displayName){const created=await supabase.from("game_profiles").upsert({user_id:s.user.id,username,display_name:displayName},{onConflict:"user_id"});if(!created.error){const fetched=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();p=fetched.data;error=fetched.error;}else error=created.error;}}if(error||!p){$("playerHint").textContent="Could not load your player profile: "+(error?.message||"profile not found");paintAccount();return;}profile=p;handledUserId=s.user.id;$("authModal").classList.remove("open");paintAccount();loadLeaderboard();})();try{return await syncPromise;}finally{syncPromise=null;}}
+function showAccount(){
+ $("authModal").classList.add("open");$("authNotice").textContent="";
+ $("authModeTitle").textContent=authMode==="signup"?"Create player account":"Login to your account";
+ $("signupFields").style.display=authMode==="signup"?"block":"none";
+ $("playerEmailField").style.display=authMode==="signup"?"grid":"none";
+ $("playerUsernameLabel").textContent=authMode==="signup"?"Username":"Username or email";
+ $("playerUsername").placeholder=authMode==="signup"?"Choose a username":"Enter username or email";
+ $("passwordField").style.display="grid";
+ $("sendCodeButton").textContent=authMode==="signup"?"Create account":"Login";
+ $("switchAuthButton").textContent=authMode==="signup"?"I already have an account":"Create a new account";
+}
+$("authButton").addEventListener("click",()=>{if(session){signOut();return;}authMode="signup";showAccount();});
+$("accountButton").addEventListener("click",()=>{if(session){signOut();return;}authMode="login";showAccount();});
+$("closeAuthButton").addEventListener("click",()=>$("authModal").classList.remove("open"));
+$("switchAuthButton").addEventListener("click",()=>{authMode=authMode==="signup"?"login":"signup";showAccount();});
+$("sendCodeButton").addEventListener("click",async()=>{
+ const identifier=clean($("playerUsername").value),password=$("playerPassword").value;
+ if(authMode==="signup"){
+  const email=clean($("playerEmail").value).toLowerCase(),name=clean($("playerName").value);
+  if(!name){$("authNotice").textContent="Enter your display name.";return;}
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(identifier)){$("authNotice").textContent="Username must be 3–20 letters, numbers or underscores.";return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("authNotice").textContent="Enter a valid email address.";return;}
+  if(password.length<8||password.length>72){$("authNotice").textContent="Password must be 8–72 characters.";return;}
+  $("sendCodeButton").disabled=true;
+  try{
+   const {data,error}=await supabase.functions.invoke("create-game-account",{body:{email,password,username:identifier,display_name:name}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   const {error:loginError}=await supabase.auth.signInWithPassword({email,password});if(loginError)throw loginError;
+   await syncSession();$("authNotice").textContent="Account created and signed in.";
+  }catch(e){$("authNotice").textContent=e.message||"Account creation failed.";}finally{$("sendCodeButton").disabled=false;}
+  return;
+ }
+ if(!identifier||!password){$("authNotice").textContent="Enter your username/email and password.";return;}
+ $("sendCodeButton").disabled=true;
+ try{
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)){
+   const {error}=await supabase.auth.signInWithPassword({email:identifier.toLowerCase(),password});if(error)throw error;
+  }else{
+   const {data,error}=await supabase.functions.invoke("username-login",{body:{username:identifier,password}});
+   if(error)throw error;if(!data?.access_token||!data?.refresh_token)throw new Error(data?.error||"Login failed.");
+   const {error:setError}=await supabase.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});if(setError)throw setError;
+  }
+  await syncSession();$("authNotice").textContent="Login successful.";
+ }catch(e){$("authNotice").textContent=e.message||"Login failed. Check your details.";}finally{$("sendCodeButton").disabled=false;}
+});
+async function syncSession(){if(syncPromise)return syncPromise;syncPromise=(async()=>{const {data:{session:s}}=await supabase.auth.getSession();session=s;if(!s){handledUserId=null;profile=null;paintAccount();return;}if(handledUserId===s.user.id&&profile)return;let {data:p,error}=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();if(!p&&!error){const metadata=s.user.user_metadata||{};const username=clean(metadata.username);const displayName=clean(metadata.display_name);if(username&&displayName){const created=await supabase.from("game_profiles").upsert({user_id:s.user.id,username,display_name:displayName},{onConflict:"user_id"});if(!created.error){const fetched=await supabase.from("game_profiles").select("username,display_name").eq("user_id",s.user.id).maybeSingle();p=fetched.data;error=fetched.error;}else error=created.error;}}if(error||!p){$("playerHint").textContent="Could not load your player profile: "+(error?.message||"profile not found");paintAccount();return;}profile=p;handledUserId=s.user.id;$("authModal").classList.remove("open");paintAccount();loadLeaderboard();})();try{return await syncPromise;}finally{syncPromise=null;}}
 function paintAccount(){if(profile){$("playerLabel").textContent=profile.display_name+" (@"+profile.username+")";$("playerHint").textContent="Signed in · verified scores are saved to your account.";$("authButton").textContent="Sign out";$("accountButton").textContent="Sign out";}else{$("playerLabel").textContent="Playing as Guest";$("playerHint").textContent="Guest scores are practice-only and are not saved.";$("authButton").textContent="Create account / Login";$("accountButton").textContent="Sign in";}}
 async function signOut(){await supabase.auth.signOut();session=null;profile=null;handledUserId=null;paintAccount();}
 $("leaderboardButton").addEventListener("click",()=>$("leaderboardPanel").scrollIntoView({behavior:"smooth"}));
-supabase.auth.onAuthStateChange((event,s)=>{session=s;setTimeout(()=>{if(event==="PASSWORD_RECOVERY"){$("authModal").classList.add("open");$("authModeTitle").textContent="Choose a new password";$("authMainActions").style.display="none";$("signupFields").style.display="none";$("playerEmailField").style.display="none";$("passwordField").style.display="none";$("recoveryRequest").style.display="none";$("passwordRecovery").style.display="block";}else syncSession();},0);});
+supabase.auth.onAuthStateChange((event,s)=>{session=s;setTimeout(()=>syncSession(),0);});
 loadData();syncSession();
