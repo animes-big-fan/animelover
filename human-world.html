@@ -620,8 +620,16 @@ async function downloadWorldPdf(){
   }
   if(!total){doc.setFontSize(10);doc.text("No titles have been added to this world yet.",14,35);}
   const pages=doc.getNumberOfPages();
+  const issueResponse=await fetch("https://covvwbmvedbnmzaibpdl.supabase.co/functions/v1/rbx-pdf-verification",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":"sb_publishable_fJlq_lRyguI5XiAb-9q-2Q_V98sZ3P8"},
+   body:JSON.stringify({action:"issue",world:"human",item_count:total})
+  });
+  const issueResult=await issueResponse.json();
+  if(!issueResponse.ok||!issueResult.code)throw new Error(issueResult.error||"Verification code could not be issued");
+  const verificationCode=issueResult.code;
   const qrBox=document.createElement("div");qrBox.style.cssText="position:fixed;left:-10000px;top:-10000px;width:160px;height:160px";document.body.appendChild(qrBox);
-  new QRCode(qrBox,{text:"https://rabbi.qzz.io",width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
+  new QRCode(qrBox,{text:verificationCode,width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
   const qrCanvas=qrBox.querySelector("canvas");if(!qrCanvas)throw new Error("QR code canvas was not created");
   const qrData=qrCanvas.toDataURL("image/png");qrBox.remove();
   for(let p=1;p<=pages;p++){
@@ -630,7 +638,7 @@ async function downloadWorldPdf(){
    const emailCtx=emailCanvas.getContext("2d");emailCtx.clearRect(0,0,1200,48);emailCtx.fillStyle="rgb(115,105,100)";emailCtx.font="18px sans-serif";emailCtx.textAlign="center";emailCtx.textBaseline="middle";
    emailCtx.fillText("Email : rabbi@rbbyte.pro.bd / রব্বি@রব্বি.পাতা.বাংলা",600,24);
    doc.addImage(emailCanvas.toDataURL("image/png"),"PNG",(pageW-95)/2,pageH-12,95,3.8);
-   doc.text("Official Website: rabbi.qzz.io",pageW-27,pageH-8,{align:"right"});
+   doc.text("Verification: "+verificationCode,pageW-27,pageH-8,{align:"right"});
    doc.addImage(qrData,"PNG",pageW-24,pageH-17,10,10);
    doc.text("Page "+p+" of "+pages,14,pageH-8);
   }
