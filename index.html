@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFF0DE"><title>RBX Worlds — Choose Your Universe</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071B2C"><title>RBX Worlds — Choose Your Universe</title><style>
 :root{color-scheme:light;--bg:#f7f8fc;--panel:#fff;--text:#171a27;--muted:#687086;--line:#e1e5ef;--accent:#7050d8}:root[data-theme="dark"]{color-scheme:dark;--bg:#090b12;--panel:#111521;--text:#f4f5fb;--muted:#929bb0;--line:#252d40;--accent:#a78bfa}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#29204b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}header{border-bottom:1px solid var(--line);background:var(--panel)}.top{max-width:1150px;margin:auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:23px;font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}.tag{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}main{max-width:1150px;margin:auto;padding:65px 24px}.hero{text-align:center;margin-bottom:42px}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.05;margin:10px 0}.hero p{color:var(--muted);font-size:16px}.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.world{display:flex;flex-direction:column;min-height:290px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel);text-decoration:none;color:var(--text);transition:.2s}.world:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 18px 40px #0002}.orb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:900;margin-bottom:28px;background:linear-gradient(135deg,#d9ccff,#8e79e8);color:#211744}.world:nth-child(2) .orb{background:linear-gradient(135deg,#baf2ee,#4baea8);color:#073c39}.world:nth-child(3) .orb{background:linear-gradient(135deg,#ffd9b7,#db8d58);color:#51270d}.world h2{font-size:24px;margin:0 0 8px}.world p{color:var(--muted);margin:0 0 24px}.enter{margin-top:auto;color:var(--accent);font-weight:800}footer{text-align:center;color:var(--muted);padding:25px;border-top:1px solid var(--line)}@media(max-width:760px){main{padding:42px 17px}.worlds{grid-template-columns:1fr}.world{min-height:220px}.top{padding:16px}}
 /* RBX Worlds animated page transitions */
 @view-transition{navigation:auto}
@@ -316,6 +316,56 @@ footer{padding:25px 20px;background:#f2efe8!important;border:0!important;border-
  .world:first-child h2{font-size:clamp(35px,10vw,52px)}
  #rbxRandomWorld{right:14px;bottom:14px}
 }
+@media(prefers-reduced-motion:reduce){.world,.world:after,#rbxRandomWorld{transition:none!important}}
+
+
+/* RBX OCEAN ATLAS — unique homepage */
+:root{color-scheme:dark;--bg:#071B2C;--panel:#0b2639;--text:#EAF7F6;--muted:#9dc7ca;--line:rgba(118,199,192,.25);--accent:#168AAD}
+html,body{min-height:100%;background:#071B2C!important;color:#EAF7F6!important}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;background:radial-gradient(ellipse at 80% 12%,rgba(22,138,173,.24),transparent 34%),radial-gradient(ellipse at 5% 90%,rgba(118,199,192,.12),transparent 36%),linear-gradient(145deg,#071B2C 0%,#09283b 55%,#061725 100%)!important}
+body:before{content:"";display:block!important;position:fixed;z-index:-1;pointer-events:none;width:620px;height:620px;left:50%;top:8%;transform:translateX(-50%);border:1px solid rgba(118,199,192,.07);border-radius:50%;box-shadow:0 0 0 70px rgba(118,199,192,.025),0 0 0 140px rgba(118,199,192,.018)}
+body:after{display:none!important}
+header{position:relative;background:rgba(7,27,44,.82)!important;border:0!important;border-bottom:1px solid rgba(118,199,192,.22)!important;backdrop-filter:blur(20px)}
+.top{max-width:1280px;min-height:82px;padding:15px 32px}
+.brand{font-size:24px;font-weight:950;letter-spacing:.12em;color:#EAF7F6!important}
+.brand span{color:#76C7C0!important}
+.tag{color:#8cb9c0!important;font-size:9px;letter-spacing:.22em;font-weight:800}
+main{max-width:1280px;padding:clamp(48px,8vw,100px) 32px 90px}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:end;gap:26px;max-width:none;margin:0 0 48px;text-align:left}
+.hero:before{display:none}
+.hero>.tag{grid-column:1/-1;width:max-content;padding:8px 13px;border:1px solid rgba(118,199,192,.32);border-radius:2px;background:rgba(22,138,173,.10);color:#76C7C0!important}
+.hero h1{margin:0;font-size:clamp(55px,9.5vw,116px);line-height:.86;letter-spacing:-.085em;font-weight:950;color:#EAF7F6!important}
+.hero h1 span{background:linear-gradient(100deg,#76C7C0,#168AAD);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{max-width:260px;margin:0 0 5px;color:#a4c8cc!important;font-size:14px;line-height:1.9}
+.worlds{display:grid;grid-template-columns:1.12fr .88fr;grid-template-rows:repeat(2,minmax(185px,auto));gap:14px;align-items:stretch}
+.world,.world:nth-child(2),.world:nth-child(3){position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:0;padding:27px 29px;border:1px solid rgba(118,199,192,.23)!important;border-radius:3px!important;background:linear-gradient(145deg,rgba(22,138,173,.16),rgba(11,38,57,.96) 58%)!important;color:#EAF7F6!important;box-shadow:0 18px 48px rgba(0,0,0,.18),inset 0 1px rgba(234,247,246,.07)!important;backdrop-filter:blur(12px);overflow:hidden;isolation:isolate}
+.world:first-child{grid-row:span 2;min-height:390px;padding:clamp(28px,4vw,46px);background:linear-gradient(145deg,#168AAD 0%,#0d5472 50%,#0a3048 100%)!important;border-color:rgba(118,199,192,.52)!important}
+.world:nth-child(2){background:linear-gradient(145deg,rgba(118,199,192,.18),rgba(9,39,55,.98) 75%)!important}
+.world:nth-child(3){background:linear-gradient(145deg,rgba(234,247,246,.11),rgba(9,34,51,.98) 75%)!important}
+.world:before,.world:nth-child(2):before,.world:nth-child(3):before{content:"";position:absolute;z-index:-1;inset:0;opacity:1;background:repeating-linear-gradient(155deg,transparent 0 28px,rgba(234,247,246,.035) 29px 30px),radial-gradient(circle at 90% 8%,rgba(118,199,192,.22),transparent 42%)!important;pointer-events:none}
+.world:after{content:"";position:absolute;z-index:-1;inset:auto -8% -45% auto;width:230px;height:230px;border:1px solid rgba(234,247,246,.14);border-radius:50%;background:transparent;transform:none;box-shadow:0 0 0 24px rgba(234,247,246,.025),0 0 0 50px rgba(234,247,246,.02);transition:transform .5s,opacity .5s}
+.world:first-child:after{width:360px;height:360px;right:-100px;bottom:-150px;border-color:rgba(234,247,246,.22)}
+.world:nth-child(2):after{border-color:rgba(118,199,192,.2)}
+.world:nth-child(3):after{border-color:rgba(234,247,246,.15)}
+.world:hover,.world:nth-child(2):hover,.world:nth-child(3):hover{transform:translateY(-5px)!important;border-color:#76C7C0!important;box-shadow:0 25px 55px rgba(0,0,0,.3),0 0 28px rgba(22,138,173,.12)!important}
+.world:hover:after{transform:scale(1.08);opacity:.8}
+.world .orb{width:44px;height:44px;margin:0 0 auto;border:1px solid rgba(234,247,246,.6);border-radius:50%!important;background:rgba(7,27,44,.16)!important;color:#EAF7F6!important;box-shadow:none!important;font-size:13px!important;font-weight:900}
+.world:first-child .orb{width:56px;height:56px;border-color:rgba(234,247,246,.8);font-size:16px!important}
+.world:nth-child(2) .orb{background:rgba(118,199,192,.14)!important}
+.world:nth-child(3) .orb{background:rgba(234,247,246,.08)!important}
+.world h2{position:relative;margin:34px 0 9px;color:#EAF7F6!important;font-size:clamp(21px,2.3vw,29px);font-weight:950;letter-spacing:-.045em;line-height:1.05}
+.world:first-child h2{max-width:450px;font-size:clamp(36px,5vw,62px)}
+.world p{position:relative;max-width:350px;margin:0 0 22px;color:#c0dadd!important;opacity:.9;font-size:13px;line-height:1.75}
+.world .enter{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;padding:13px 0 0;border:0!important;border-top:1px solid rgba(234,247,246,.25)!important;color:#EAF7F6!important;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.world .enter:after{content:"↗";display:grid;place-items:center;width:31px;height:31px;border:1px solid rgba(234,247,246,.42);border-radius:50%;background:rgba(7,27,44,.16);font-size:17px}
+#rbxRandomWorld{right:25px;bottom:22px;padding:12px 16px;border:1px solid rgba(118,199,192,.5)!important;border-radius:2px;background:#168AAD!important;color:#EAF7F6!important;box-shadow:0 10px 28px rgba(0,0,0,.25)!important;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+#rbxRandomWorld:hover{background:#76C7C0!important;color:#071B2C!important;transform:translateY(-3px)}
+footer{padding:25px 20px;background:rgba(7,27,44,.72)!important;border:0!important;border-top:1px solid rgba(118,199,192,.2)!important;color:#83aeb4!important;font-size:9px;letter-spacing:.2em;font-weight:800}
+#rbxJumpOverlay{background:radial-gradient(circle at center,#168AAD 0%,#071B2C 68%)!important}
+#rbxJumpOverlay .portal-core:before,#rbxJumpOverlay .portal-core:after{border-color:#76C7C0!important;box-shadow:0 0 30px rgba(118,199,192,.35)!important}
+#rbxJumpOverlay .portal-label,#rbxJumpOverlay .portal-label small{color:#EAF7F6!important}
+#rbxJumpOverlay .portal-flare{background:linear-gradient(90deg,transparent,#76C7C0,#EAF7F6,transparent)!important}
+@media(max-width:760px){.top{min-height:70px;padding:13px 18px}main{padding:45px 18px 85px}.hero{grid-template-columns:1fr;gap:17px;margin-bottom:28px}.hero h1{font-size:clamp(56px,15vw,90px)}.hero p{max-width:450px}.worlds{grid-template-columns:1fr;grid-template-rows:auto;gap:12px}.world,.world:nth-child(2),.world:nth-child(3){min-height:220px;padding:23px}.world:first-child{grid-row:auto;min-height:285px;padding:25px}.world h2{margin-top:27px}.world:first-child h2{font-size:clamp(36px,10vw,54px)}#rbxRandomWorld{right:14px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){.world,.world:after,#rbxRandomWorld{transition:none!important}}
 
 </style></head><body><header><div class="top"><div><div class="brand">RBX <span>WORLDS</span></div><div class="tag">Three separate universes</div></div><div class="tag">Personal collection</div></div></header><main><section class="hero"><div class="tag">Choose your universe</div><h1>Three worlds.<br><span style="color:var(--accent)">No mixing.</span></h1><p>Each world has its own collection, watchlist and identity.</p></section><section class="worlds" id="rbxWorldsAnchor"><a class="world" href="./anime-world.html"><div class="orb">A</div><h2>ANIME WORLD</h2><p>Japanese anime series, anime movies, and anime watchlists.</p><span class="enter">Enter Anime World →</span></a><a class="world" href="./animation-world.html"><div class="orb">W</div><h2>ANIMATION WORLD</h2><p>Western animated movies and franchises, separate from anime.</p><span class="enter">Enter Animation World →</span></a><a class="world" href="./human-world.html"><div class="orb">H</div><h2>HUMAN WORLD</h2><p>Live-action movies and series, in their own universe.</p><span class="enter">Enter Human World →</span></a></section></main><footer>RBX WORLDS · Anime · Animation · Human</footer><button id="rbxRandomWorld" type="button">↗ Random World</button>
