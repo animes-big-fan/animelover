@@ -624,8 +624,9 @@ async function downloadWorldPdf(){
   const issueResult=await issueResponse.json();
   if(!issueResponse.ok||!issueResult.code)throw new Error(issueResult.error||"Verification code could not be issued");
   const verificationCode=issueResult.code;
+  const verificationUrl="https://animes-big-fan.github.io/animelover/?verify="+encodeURIComponent(verificationCode);
   const qrBox=document.createElement("div");qrBox.style.cssText="position:fixed;left:-10000px;top:-10000px;width:160px;height:160px";document.body.appendChild(qrBox);
-  new QRCode(qrBox,{text:verificationCode,width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
+  new QRCode(qrBox,{text:verificationUrl,width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
   const qrCanvas=qrBox.querySelector("canvas");if(!qrCanvas)throw new Error("QR code canvas was not created");
   const qrData=qrCanvas.toDataURL("image/png");qrBox.remove();
   for(let p=1;p<=pages;p++){
@@ -635,7 +636,7 @@ async function downloadWorldPdf(){
    emailCtx.fillText("Email : rabbi@rbbyte.pro.bd / রব্বি@রব্বি.পাতা.বাংলা",600,24);
    doc.addImage(emailCanvas.toDataURL("image/png"),"PNG",(pageW-95)/2,pageH-12,95,3.8);
    doc.text("Verification: "+verificationCode,pageW-27,pageH-8,{align:"right"});
-   doc.addImage(qrData,"PNG",pageW-24,pageH-17,10,10);
+   doc.addImage(qrData,"PNG",pageW-20,pageH-21,16,16);
    doc.text("Page "+p+" of "+pages,14,pageH-8);
   }
   doc.save("RBX-Animation-World.pdf");
