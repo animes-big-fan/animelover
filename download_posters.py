@@ -86,7 +86,7 @@ def get_jikan_image(query):
                 for key in ("title", "title_english", "title_japanese"))),
         None,
     )
-    chosen = exact or (results[0] if results else None)
+    chosen = exact
     if not chosen:
         return None
     images = chosen.get("images", {}).get("jpg", {})
