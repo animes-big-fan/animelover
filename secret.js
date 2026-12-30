@@ -7,22 +7,20 @@ let session=null,profile=null,handledUserId=null,roundFinished=false,syncPromise
 const clean=s=>String(s??"").trim();
 async function fetchGameJson(path){
  const urls=[
-  "https://cdn.jsdelivr.net/gh/animes-big-fan/animelover@main/secret/"+path,
-  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+path,
-  new URL("./secret/"+path,document.baseURI).href
+  new URL("./secret/"+path+"?v=8",document.baseURI).href,
+  "https://raw.githubusercontent.com/animes-big-fan/animelover/main/secret/"+path+"?v=8"
  ];
  let lastError;
  for(const url of urls){
   try{
    const response=await fetch(url,{cache:"no-store"});
    if(!response.ok)throw new Error("HTTP "+response.status+" loading "+path+" from "+url);
-   const text=await response.text();
-   const data=JSON.parse(text);
+   const data=await response.json();
    if(!data||typeof data!=="object")throw new Error("Invalid JSON data in "+path);
    return data;
   }catch(error){lastError=error;console.warn("RBX SECRET data source failed:",url,error);}
  }
- throw lastError||new Error("Could not load "+path);
+ throw new Error("GitHub JSON file "+path+" could not be loaded: "+(lastError?.message||"unknown error"));
 }
 async function loadData(){
  $("gamesGrid").innerHTML='<section class="panel loading-panel"><span class="loading-spinner" aria-hidden="true"></span><p class="notice">Loading game library…</p></section>';
