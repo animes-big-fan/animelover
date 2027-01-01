@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Keep utility/secret pages out of search results.
+Disallow: /secret.html
+Disallow: /leaderboard.html
+
+Sitemap: https://www.ahr.asf.run/sitemap.xml
